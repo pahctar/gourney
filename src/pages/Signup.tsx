@@ -36,7 +36,7 @@ function Hero() {
   const art = 'h-[33.7px] w-[170px] xl:absolute xl:left-[261.4px] xl:top-[29px] xl:h-[71.36px] xl:w-[359.76px]'
   return (
     <div className="text-center xl:text-left">
-      <h1 className="flex items-start justify-center gap-[15px] font-display text-[40px] font-bold leading-[45px] text-nordic xl:relative xl:block xl:h-[95px] xl:text-[84.83px] xl:leading-[95px] dark:text-whiteout">
+      <h1 className="relative -top-2 flex items-start justify-center gap-[15px] font-display text-[40px] font-bold leading-[45px] text-nordic xl:top-0 xl:relative xl:block xl:h-[95px] xl:text-[84.83px] xl:leading-[95px] dark:text-whiteout">
         <span className="xl:absolute xl:left-[25px] xl:top-0">Let’s</span>
         <img src={heroLight} alt="gourney" width={360} height={71} className={`mt-[13px] xl:mt-0 ${art} dark:hidden`} />
         <img src={heroDark} alt="gourney" width={360} height={71} className={`mt-[13px] hidden xl:mt-0 ${art} dark:block`} />
@@ -163,7 +163,7 @@ export default function Signup() {
         - xl (≥1280px): Figma layout. Hero + scattered feature cards left, card right.
         - below: heading, card, then the feature cards stacked.
       */}
-      <div className="relative flex w-full max-w-[430px] flex-col items-center gap-5 xl:w-[1144px] xl:max-w-none xl:flex-row xl:gap-0 xl:pr-[20px]">
+      <div className="relative mt-2 flex w-full max-w-[430px] flex-col items-center gap-5 sm:mt-0 xl:w-[1144px] xl:max-w-none xl:flex-row xl:gap-0 xl:pr-[20px]">
         {/* 900–1279px: vertical feature cards beside the heading and form (left: Available + Group, right: Plan). */}
         <div className="absolute inset-y-0 right-full mr-[clamp(20px,4vw,64px)] hidden min-[900px]:block xl:hidden">
           <FeatureCards layout="side-left" />
