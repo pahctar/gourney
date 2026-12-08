@@ -142,10 +142,10 @@ export default function Home() {
         <EmptyTripCard />
       </div>
 
-      {/* Figma right "Side Bar": pinned on the right from 900px (300px wide, 360px from 1280px), a card below the trips otherwise. */}
+      {/* Figma right "Side Bar": pinned on the right from 900px (300px wide, 360px from 1280px); hidden when the window is too narrow to fit it (product owner). */}
       <aside
         aria-label="This week and friends"
-        className="mt-10 w-full max-w-[420px] rounded-[16px] bg-whiteout px-5 pb-5 pt-6 shadow-panel min-[900px]:fixed min-[900px]:right-3 min-[900px]:top-[68px] min-[900px]:mt-0 min-[900px]:h-[calc(100vh-80px)] min-[900px]:w-[300px] min-[900px]:overflow-y-auto xl:w-[360px] dark:bg-feather dark:shadow-panel-dark"
+        className="fixed right-3 top-[68px] hidden h-[calc(100vh-80px)] w-[300px] overflow-y-auto rounded-[16px] bg-whiteout px-5 pb-5 pt-6 shadow-panel min-[900px]:block xl:w-[360px] dark:bg-feather dark:shadow-panel-dark"
       >
         <ThisWeek today={now} />
         <Friends />
