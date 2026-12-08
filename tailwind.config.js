@@ -35,6 +35,20 @@ export default {
         field: '18.418px', // inputs and buttons
         card: '35px',
       },
+      // Sign-up feature cards drift slowly "on water". Animates the separate
+      // `translate` / `rotate` properties so each card's own tilt (in
+      // `transform`) is kept. Safari 14.1+.
+      keyframes: {
+        float: {
+          '0%, 100%': { translate: '0 0', rotate: '0deg' },
+          '25%': { translate: '4px -6px', rotate: '0.6deg' },
+          '50%': { translate: '-2px -10px', rotate: '-0.3deg' },
+          '75%': { translate: '-5px -4px', rotate: '0.4deg' },
+        },
+      },
+      animation: {
+        float: 'float 10s ease-in-out infinite',
+      },
       boxShadow: {
         card: '0px 0px 40px 15px rgba(0,51,68,0.03)',
         panel: '0px 0px 30px 0px rgba(0,51,68,0.15)',

@@ -40,6 +40,14 @@ const BG = Object.fromEntries(
   ]),
 ) as Record<Variant, { light: string; dark: string; lightCardOpacity: string }>
 
+/** Each card floats on its own rhythm so they never move in step. Off with "Reduce motion". */
+const FLOAT: Record<Variant, CSSProperties> = {
+  available: { animationDuration: '9s', animationDelay: '0s' },
+  plan: { animationDuration: '11s', animationDelay: '-3.5s' },
+  group: { animationDuration: '10s', animationDelay: '-6.5s' },
+}
+const floatClass = 'motion-safe:animate-float will-change-[translate]'
+
 function Card({
   variant,
   title,
@@ -63,8 +71,8 @@ function Card({
   const subCls = compact ? 'left-[28px] text-[14.5px] min-[360px]:left-[36.4px] min-[360px]:text-[16.37px]' : 'left-[36.4px] text-[16.37px]'
   return (
     <li
-      className={`relative h-[163.73px] w-full max-w-[327.47px] list-none overflow-hidden rounded-[40.93px] border-[1.82px] border-whiteout shadow-[1.64px_1.64px_12.28px_6.55px_rgba(0,0,0,0.03)] dark:border-ulthuan/10 ${bg.lightCardOpacity}`}
-      style={style}
+      className={`relative h-[163.73px] w-full max-w-[327.47px] list-none overflow-hidden rounded-[40.93px] border-[1.82px] border-whiteout shadow-[1.64px_1.64px_12.28px_6.55px_rgba(0,0,0,0.03)] dark:border-ulthuan/10 ${bg.lightCardOpacity} ${floatClass}`}
+      style={{ ...FLOAT[variant], ...style }}
     >
       {/* Two backgrounds so light/dark follow prefers-color-scheme without JS. */}
       <div aria-hidden className="absolute inset-0 dark:hidden" style={{ backgroundImage: bg.light }} />
@@ -145,8 +153,8 @@ function VerticalCard({ variant, style }: { variant: Variant; style?: CSSPropert
   const size = '116px 144px' // 61% of 190×236, like the Figma ellipse
   return (
     <li
-      className={`relative h-[236px] w-[190px] shrink-0 list-none overflow-hidden rounded-[34px] border-[1.82px] border-whiteout shadow-[1.64px_1.64px_12.28px_6.55px_rgba(0,0,0,0.03)] dark:border-ulthuan/10 ${stops.lightCardOpacity}`}
-      style={style}
+      className={`relative h-[236px] w-[190px] shrink-0 list-none overflow-hidden rounded-[34px] border-[1.82px] border-whiteout shadow-[1.64px_1.64px_12.28px_6.55px_rgba(0,0,0,0.03)] dark:border-ulthuan/10 ${stops.lightCardOpacity} ${floatClass}`}
+      style={{ ...FLOAT[variant], ...style }}
     >
       <div aria-hidden className="absolute inset-0 dark:hidden" style={{ backgroundImage: gradient(stops.light, size) }} />
       <div aria-hidden className="absolute inset-0 hidden dark:block" style={{ backgroundImage: gradient(stops.dark, size) }} />
