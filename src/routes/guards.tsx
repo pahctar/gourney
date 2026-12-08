@@ -8,9 +8,9 @@ import { PrimaryButton } from '../components/auth/Buttons'
 
 function FullPageSpinner() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-bright dark:bg-bokara" role="status">
+    <div className="flex min-h-screen items-center justify-center bg-whiteout dark:bg-feather" role="status">
       <span className="sr-only">Loading…</span>
-      <span aria-hidden className="h-8 w-8 animate-spin rounded-full border-[3px] border-lime/30 border-t-lime" />
+      <span aria-hidden className="h-8 w-8 animate-spin rounded-full border-[3px] border-frog/30 border-t-frog" />
     </div>
   )
 }
@@ -36,9 +36,9 @@ export function PublicOnly({ children }: { children: ReactNode }) {
 function ProfileLoadError({ message, onRetry }: { message: string; onRetry: () => void }) {
   const { signOut } = useAuth()
   return (
-    <AuthLayout swirl="profile">
-      <AuthCard className="text-center">
-        <p role="alert" className="text-[17px] font-bold text-bokara dark:text-whisper">
+    <AuthLayout>
+      <AuthCard className="pt-[34px] text-center">
+        <p role="alert" className="text-[14px] font-medium text-nordic dark:text-whiteout">
           {message}
         </p>
         <PrimaryButton type="button" className="mt-6" onClick={onRetry}>
@@ -47,7 +47,7 @@ function ProfileLoadError({ message, onRetry }: { message: string; onRetry: () =
         <button
           type="button"
           onClick={() => void signOut()}
-          className="mt-4 text-[15px] font-bold text-lime underline underline-offset-2"
+          className="mt-4 text-[12px] text-frog underline underline-offset-2"
         >
           Log out
         </button>

@@ -62,9 +62,9 @@ describe('Sign-up page', () => {
   it('renders the Figma copy and the password hint', () => {
     renderSignup()
     expect(screen.getByRole('heading', { name: 'Get started' })).toBeInTheDocument()
-    expect(screen.getByText('Welcome to gather! Let’s create an account')).toBeInTheDocument()
-    expect(screen.getByText('go together, plan together')).toBeInTheDocument()
-    expect(screen.getByPlaceholderText('username')).toBeInTheDocument()
+    expect(screen.getByText('Welcome to gourney! Let’s create an account')).toBeInTheDocument()
+    expect(screen.getByText('go together, journey together')).toBeInTheDocument()
+    expect(screen.getByPlaceholderText('@username')).toBeInTheDocument()
     expect(screen.getByText('At least 8 characters')).toBeInTheDocument()
     for (const title of [/Available\s*Day/, /Plan Every\s*Stops/, /Go as a\s*Group/]) {
       expect(screen.getAllByRole('heading', { name: title }).length).toBeGreaterThan(0)

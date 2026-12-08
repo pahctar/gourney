@@ -1,44 +1,20 @@
 import { forwardRef, useId, useState, type InputHTMLAttributes } from 'react'
-import keyLight from '../../assets/figma/icon-key-light.svg'
-import keyDark from '../../assets/figma/icon-key-dark.svg'
-import eyeOpenLight from '../../assets/figma/icon-eye-open-light.svg'
-import eyeOpenDark from '../../assets/figma/icon-eye-open-dark.svg'
-import eyeCloseLight from '../../assets/figma/icon-eye-close-light.svg'
-import eyeCloseDark from '../../assets/figma/icon-eye-close-dark.svg'
+import keyLight from '../../assets/gourney/icon-key-light.svg'
+import keyDark from '../../assets/gourney/icon-key-dark.svg'
+import eyeLight from '../../assets/gourney/icon-eye-light.svg'
+import eyeDark from '../../assets/gourney/icon-eye-dark.svg'
+import { borderClass, inputClass, labelClass } from './styles'
 
-export type IconPair = {
-  light: string
-  dark: string
-  /** Light icons whose 15% opacity lives on the Figma instance, not in the SVG. */
-  lightNeedsOpacity?: boolean
-}
+export type IconPair = { light: string; dark: string }
 
+/** 15×13 field icon; the 20% opacity is part of the Figma SVGs. */
 export function ThemedIcon({ icon, className = '' }: { icon: IconPair; className?: string }) {
   return (
     <>
-      <img
-        src={icon.light}
-        alt=""
-        aria-hidden
-        width={15}
-        height={13}
-        className={`dark:hidden ${icon.lightNeedsOpacity ? 'opacity-15' : ''} ${className}`}
-      />
+      <img src={icon.light} alt="" aria-hidden width={15} height={13} className={`dark:hidden ${className}`} />
       <img src={icon.dark} alt="" aria-hidden width={15} height={13} className={`hidden dark:block ${className}`} />
     </>
   )
-}
-
-const inputBase =
-  'block h-[45px] w-full appearance-none rounded-input border-2 bg-bright pl-[50px] text-[17px] font-bold text-bokara ' +
-  'placeholder:text-bokara/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-lime focus-visible:ring-offset-0 ' +
-  'dark:bg-bokara dark:text-bright dark:placeholder:text-bright/15 ' +
-  'disabled:cursor-not-allowed disabled:opacity-60'
-
-function borderClasses(invalid: boolean, darkBorder: string) {
-  return invalid
-    ? 'border-error dark:border-error-dark'
-    : `border-whisper focus:border-lime ${darkBorder} dark:focus:border-lime`
 }
 
 type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
@@ -51,14 +27,14 @@ type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
 export function FieldMessage({ id, error, hint }: { id: string; error?: string; hint?: string }) {
   if (error) {
     return (
-      <p id={id} className="mt-1.5 pl-0.5 text-[12px] font-bold text-error dark:text-error-dark">
+      <p id={id} className="mt-1 pl-[5px] text-[11px] font-medium text-error dark:text-error-dark">
         {error}
       </p>
     )
   }
   if (hint) {
     return (
-      <p id={id} className="mt-1.5 pl-0.5 text-[12px] font-medium text-bokara/70 dark:text-whisper/70">
+      <p id={id} className="mt-1 pl-[5px] text-[10px] font-normal text-nordic/50 dark:text-whiteout/50">
         {hint}
       </p>
     )
@@ -66,7 +42,6 @@ export function FieldMessage({ id, error, hint }: { id: string; error?: string; 
   return null
 }
 
-/** Text input matching Figma "Email Input" (400×45, 15px corners, left icon). */
 export const TextField = forwardRef<HTMLInputElement, FieldProps>(function TextField(
   { label, icon, error, hint, className = '', id, ...rest },
   ref,
@@ -76,17 +51,17 @@ export const TextField = forwardRef<HTMLInputElement, FieldProps>(function TextF
   const msgId = `${inputId}-msg`
   return (
     <div className={className}>
-      <label htmlFor={inputId} className="mb-[4px] block pl-0.5 text-[12px] font-medium text-bokara dark:text-whisper">
+      <label htmlFor={inputId} className={labelClass}>
         {label}
       </label>
       <div className="relative">
-        {icon && <ThemedIcon icon={icon} className="pointer-events-none absolute left-5 top-[17px]" />}
+        {icon && <ThemedIcon icon={icon} className="pointer-events-none absolute left-[17px] top-[14px]" />}
         <input
           ref={ref}
           id={inputId}
           aria-invalid={error ? true : undefined}
           aria-describedby={error || hint ? msgId : undefined}
-          className={`${inputBase} pr-5 ${borderClasses(Boolean(error), 'dark:border-lime/25')}`}
+          className={`${inputClass} ${icon ? 'pl-[42px]' : 'pl-4'} pr-4 ${borderClass(Boolean(error))}`}
           {...rest}
         />
       </div>
@@ -95,7 +70,7 @@ export const TextField = forwardRef<HTMLInputElement, FieldProps>(function TextF
   )
 })
 
-/** Figma "Password Input": key icon on the left, eye show/hide toggle on the right. */
+/** Password field: key icon left, eye show/hide toggle right. */
 export const PasswordField = forwardRef<HTMLInputElement, Omit<FieldProps, 'icon' | 'type'>>(function PasswordField(
   { label, error, hint, className = '', id, ...rest },
   ref,
@@ -106,14 +81,11 @@ export const PasswordField = forwardRef<HTMLInputElement, Omit<FieldProps, 'icon
   const msgId = `${inputId}-msg`
   return (
     <div className={className}>
-      <label htmlFor={inputId} className="mb-[4px] block pl-0.5 text-[12px] font-medium text-bokara dark:text-whisper">
+      <label htmlFor={inputId} className={labelClass}>
         {label}
       </label>
       <div className="relative">
-        <ThemedIcon
-          icon={{ light: keyLight, dark: keyDark, lightNeedsOpacity: true }}
-          className="pointer-events-none absolute left-5 top-[17px]"
-        />
+        <ThemedIcon icon={{ light: keyLight, dark: keyDark }} className="pointer-events-none absolute left-[17px] top-[14px]" />
         <input
           ref={ref}
           id={inputId}
@@ -123,24 +95,19 @@ export const PasswordField = forwardRef<HTMLInputElement, Omit<FieldProps, 'icon
           autoCapitalize="none"
           autoCorrect="off"
           spellCheck={false}
-          className={`${inputBase} pr-[50px] ${borderClasses(Boolean(error), 'dark:border-lime/20')}`}
+          className={`${inputClass} pl-[42px] pr-[46px] ${borderClass(Boolean(error))}`}
           {...rest}
         />
+        {/* The eye sits 23px from the right edge (Figma); the 35px button keeps it easy to tap. */}
         <button
           type="button"
           onClick={() => setVisible((v) => !v)}
           aria-label={visible ? 'Hide password' : 'Show password'}
           aria-pressed={visible}
           aria-controls={inputId}
-          className="absolute right-[10px] top-1/2 flex h-[35px] w-[35px] -translate-y-1/2 items-center justify-center rounded-[10px] focus:outline-none focus-visible:ring-2 focus-visible:ring-lime"
+          className="absolute right-[13px] top-1/2 flex size-[35px] -translate-y-1/2 items-center justify-center rounded-[10px] focus:outline-none focus-visible:ring-2 focus-visible:ring-frog"
         >
-          <ThemedIcon
-            icon={
-              visible
-                ? { light: eyeOpenLight, dark: eyeOpenDark, lightNeedsOpacity: true }
-                : { light: eyeCloseLight, dark: eyeCloseDark, lightNeedsOpacity: true }
-            }
-          />
+          <ThemedIcon icon={{ light: eyeLight, dark: eyeDark }} />
         </button>
       </div>
       <FieldMessage id={msgId} error={error} hint={hint} />

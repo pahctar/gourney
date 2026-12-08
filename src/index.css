@@ -1,3 +1,6 @@
+@import '@fontsource/figtree/400.css';
+@import '@fontsource/figtree/500.css';
+@import '@fontsource/figtree/700.css';
 @import '@fontsource/comfortaa/500.css';
 @import '@fontsource/comfortaa/700.css';
 
@@ -17,7 +20,7 @@
   }
 
   body {
-    @apply bg-bright font-sans font-bold text-bokara antialiased dark:bg-bokara dark:text-whisper;
+    @apply bg-whiteout font-sans text-nordic antialiased dark:bg-feather dark:text-whiteout;
     -webkit-text-size-adjust: 100%;
     /* Figma text uses "normal" line height everywhere. */
     line-height: normal;
@@ -27,18 +30,18 @@
   input:-webkit-autofill,
   input:-webkit-autofill:hover,
   input:-webkit-autofill:focus {
-    -webkit-text-fill-color: theme('colors.bokara');
-    -webkit-box-shadow: 0 0 0 1000px theme('colors.bright') inset;
-    caret-color: theme('colors.bokara');
+    -webkit-text-fill-color: theme('colors.nordic');
+    -webkit-box-shadow: 0 0 0 1000px theme('colors.whiteout') inset;
+    caret-color: theme('colors.nordic');
     transition: background-color 9999s ease-out 0s;
   }
   @media (prefers-color-scheme: dark) {
     input:-webkit-autofill,
     input:-webkit-autofill:hover,
     input:-webkit-autofill:focus {
-      -webkit-text-fill-color: theme('colors.bright');
-      -webkit-box-shadow: 0 0 0 1000px theme('colors.bokara') inset;
-      caret-color: theme('colors.bright');
+      -webkit-text-fill-color: theme('colors.whiteout');
+      -webkit-box-shadow: 0 0 0 1000px theme('colors.feather') inset;
+      caret-color: theme('colors.whiteout');
     }
   }
 }

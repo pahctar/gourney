@@ -2,6 +2,7 @@ import { useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { AuthCard, AuthLayout } from '../components/auth/AuthLayout'
 import { FormError, GoogleButton, OrDivider, PrimaryButton } from '../components/auth/Buttons'
+import { linkClass } from '../components/auth/styles'
 import { PasswordField, TextField } from '../components/auth/Fields'
 import { FeatureCards } from '../components/auth/FeatureCards'
 import { supabase, isSupabaseConfigured } from '../lib/supabase'
@@ -16,35 +17,32 @@ import {
   validatePasswordConfirm,
   validateUsername,
 } from '../lib/validation'
-import heroBase from '../assets/raster/hero-gather-base@3x.png'
-import heroLight from '../assets/raster/hero-gather-light@3x.png'
-import heroDark from '../assets/raster/hero-gather-dark@3x.png'
-import userLight from '../assets/figma/icon-user-light.svg'
-import userDark from '../assets/figma/icon-user-dark.svg'
-import emailLight from '../assets/figma/icon-email-light.svg'
-import emailDark from '../assets/figma/icon-email-dark.svg'
+import heroLight from '../assets/gourney/raster/hero-wordmark-light@3x.png'
+import heroDark from '../assets/gourney/raster/hero-wordmark-dark@3x.png'
+import userLight from '../assets/gourney/icon-user-light.svg'
+import userDark from '../assets/gourney/icon-user-dark.svg'
+import emailLight from '../assets/gourney/icon-email-light.svg'
+import emailDark from '../assets/gourney/icon-email-dark.svg'
 
 type Field = 'username' | 'email' | 'password' | 'confirm'
 type FieldErrors = Partial<Record<Field, string>>
 
 /**
- * "Let's gather" + tagline. Figma size (90px / 337×106 artwork) from xl (1280px)
- * up, a smaller centred version below that.
+ * "Let's gourney" + tagline.
+ * From xl (1280px): Figma positions, relative to the left column's top-left
+ * (x 148, y 193 in the 1440 frame). Below xl: a smaller centred version.
  */
 function Hero() {
-  const img = 'absolute inset-0 h-full w-full'
+  const art = 'h-[38.7px] w-[195px] xl:absolute xl:left-[261.4px] xl:top-[29px] xl:h-[71.36px] xl:w-[359.76px]'
   return (
     <div className="text-center xl:text-left">
-      <h1 className="flex items-start justify-center gap-3 text-[52px] font-bold leading-[70px] text-bokara xl:ml-[50px] xl:justify-start xl:gap-[30px] xl:text-[90px] xl:leading-[121px] dark:text-whisper">
-        <span>Let’s</span>
-        <span className="relative mt-[8px] block h-[60px] w-[190px] shrink-0 xl:mt-[11px] xl:h-[106px] xl:w-[337px]">
-          <img src={heroBase} alt="" aria-hidden width={337} height={106} className={img} />
-          <img src={heroLight} alt="gather" width={337} height={106} className={`${img} dark:hidden`} />
-          <img src={heroDark} alt="gather" width={337} height={106} className={`${img} hidden dark:block`} />
-        </span>
+      <h1 className="flex items-start justify-center gap-[17px] font-display text-[46px] font-bold leading-[52px] text-nordic xl:relative xl:block xl:h-[95px] xl:text-[84.83px] xl:leading-[95px] dark:text-whiteout">
+        <span className="xl:absolute xl:left-[25px] xl:top-0">Let’s</span>
+        <img src={heroLight} alt="gourney" width={360} height={71} className={`mt-[16px] xl:mt-0 ${art} dark:hidden`} />
+        <img src={heroDark} alt="gourney" width={360} height={71} className={`mt-[16px] hidden xl:mt-0 ${art} dark:block`} />
       </h1>
-      <p className="mt-1 text-[20px] font-bold text-bokara/70 xl:ml-[55px] xl:mt-[10px] xl:text-[30px] dark:text-whisper/70">
-        go together, plan together
+      <p className="mt-1 font-display text-[18px] font-bold text-tealkiss/70 xl:ml-[34px] xl:mt-[22px] xl:text-[30px] dark:text-ulthuan/70">
+        go together, journey together
       </p>
     </div>
   )
@@ -159,47 +157,45 @@ export default function Signup() {
   }
 
   return (
-    <AuthLayout swirl="signup">
+    <AuthLayout>
       {/*
         One form, two layouts:
         - xl (≥1280px): Figma layout. Hero + scattered feature cards left, card right.
         - below: heading, card, then the feature cards stacked.
       */}
-      <div className="flex w-full max-w-[470px] flex-col items-center gap-8 xl:w-[1250px] xl:max-w-none xl:flex-row xl:gap-0 xl:pr-[50px]">
-        <div className="xl:relative xl:h-[717px] xl:w-[730px] xl:shrink-0">
+      <div className="flex w-full max-w-[430px] flex-col items-center gap-8 xl:w-[1144px] xl:max-w-none xl:flex-row xl:gap-0 xl:pr-[20px]">
+        <div className="xl:relative xl:h-[650px] xl:w-[694px] xl:shrink-0">
           <Hero />
           <div className="hidden xl:block">
             <FeatureCards layout="scattered" />
           </div>
         </div>
 
-        <AuthCard className="shrink-0">
+        <AuthCard className="shrink-0 pt-[34px]">
           {sentTo ? (
             <div className="py-6 text-center" role="status">
-              <h2 className="text-[40px] font-bold leading-[normal] text-bokara dark:text-whisper">Check your inbox</h2>
-              <p className="mt-4 text-[15px] font-bold text-bokara/70 dark:text-whisper/70">
+              <h2 className="font-display text-[40px] font-bold leading-[45px] text-nordic dark:text-whiteout">Check your inbox</h2>
+              <p className="mt-4 text-[14px] text-nordic/50 dark:text-whiteout/50">
                 We sent a confirmation link to
                 {/* Own line; only very long addresses wrap, and only when they must. */}
-                <span className="my-1 block text-bokara [overflow-wrap:anywhere] dark:text-whisper">{sentTo}.</span>
+                <span className="my-1 block font-medium text-nordic [overflow-wrap:anywhere] dark:text-whiteout">{sentTo}.</span>
                 Open it, then log in.
               </p>
-              <Link
-                to="/login"
-                className="mt-8 inline-block text-[15px] font-bold text-lime underline underline-offset-2 hover:text-hunter dark:hover:text-sage"
-              >
+              <Link to="/login" className={`mt-8 inline-block text-[14px] ${linkClass}`}>
                 Back to log-in
               </Link>
             </div>
           ) : (
             <>
-              <div className="pl-[5px]">
-                <h2 className="text-[40px] font-bold leading-[normal] text-bokara dark:text-whisper">Get started</h2>
-                <p className="mt-[10px] text-[15px] font-bold text-bokara/70 dark:text-whisper/70">
-                  Welcome to gather! Let’s create an account
+              {/* Figma: the heading starts 5px left of the fields. */}
+              <div className="-ml-[5px]">
+                <h2 className="font-display text-[40px] font-bold leading-[45px] text-nordic dark:text-whiteout">Get started</h2>
+                <p className="mt-[5px] pl-[1px] text-[12px] text-nordic/50 dark:text-whiteout/50">
+                  Welcome to gourney! Let’s create an account
                 </p>
               </div>
 
-              <form noValidate onSubmit={onSubmit} className="mt-[29px]">
+              <form noValidate onSubmit={onSubmit} className="mt-[26px]">
                 <TextField
                   label="Username"
                   name="username"
@@ -208,11 +204,11 @@ export default function Signup() {
                   autoCorrect="off"
                   spellCheck={false}
                   maxLength={20}
-                  placeholder="username"
+                  placeholder="@username"
                   icon={{ light: userLight, dark: userDark }}
                   value={username}
                   onChange={(e) => {
-                    setUsername(e.target.value.toLowerCase().replace(/\s/g, ''))
+                    setUsername(e.target.value.toLowerCase().replace(/[\s@]/g, ''))
                     if (errors.username) setFieldError('username', undefined)
                   }}
                   onBlur={onUsernameBlur}
@@ -220,7 +216,7 @@ export default function Signup() {
                   disabled={loading}
                 />
                 <TextField
-                  className="mt-5"
+                  className="mt-[13px]"
                   label="Email address"
                   type="email"
                   name="email"
@@ -240,7 +236,7 @@ export default function Signup() {
                   disabled={loading}
                 />
                 <PasswordField
-                  className="mt-5"
+                  className="mt-[13px]"
                   label="Password"
                   name="new-password"
                   autoComplete="new-password"
@@ -255,7 +251,7 @@ export default function Signup() {
                   disabled={loading}
                 />
                 <PasswordField
-                  className="mt-5"
+                  className="mt-[13px]"
                   label="Confirm password"
                   name="confirm-password"
                   autoComplete="new-password"
@@ -270,29 +266,26 @@ export default function Signup() {
                 />
 
                 {formError && (
-                  <div className="mt-5">
+                  <div className="mt-[13px]">
                     <FormError message={formError} />
                   </div>
                 )}
 
-                <PrimaryButton type="submit" className="mt-5" loading={loading} loadingText="Creating account…">
+                <PrimaryButton type="submit" className="mt-[23px]" loading={loading} loadingText="Creating account…">
                   Sign-up
                 </PrimaryButton>
               </form>
 
-              <div className="mt-5">
+              <div className="mt-[16px]">
                 <OrDivider />
               </div>
-              <div className="mt-5">
+              <div className="mt-[15px]">
                 <GoogleButton />
               </div>
 
-              <p className="mt-5 text-center text-[15px] font-bold text-bokara/70 dark:text-whisper/70">
+              <p className="mt-[16px] text-center text-[12px] text-nordic/50 dark:text-whiteout/50">
                 Already have an account?{' '}
-                <Link
-                  to="/login"
-                  className="text-lime underline decoration-[10%] underline-offset-2 hover:text-hunter focus:outline-none focus-visible:rounded focus-visible:ring-2 focus-visible:ring-lime dark:hover:text-sage"
-                >
+                <Link to="/login" className={linkClass}>
                   Log-in
                 </Link>
               </p>

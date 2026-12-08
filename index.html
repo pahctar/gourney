@@ -2,12 +2,16 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- "Gourney Logo [Dark]" on light browser chrome, "[Light]" on dark. -->
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon-light.png" media="(prefers-color-scheme: light)" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon-dark.png" media="(prefers-color-scheme: dark)" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#F6F2F1" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#2A2725" media="(prefers-color-scheme: dark)" />
-    <title>Gather</title>
+    <!-- Safari's top bar takes these colours: Whiteout (light) / Feather (dark). -->
+    <meta name="theme-color" content="#FBFBFB" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#102329" media="(prefers-color-scheme: dark)" />
+    <title>Gourney</title>
   </head>
   <body>
     <div id="root"></div>

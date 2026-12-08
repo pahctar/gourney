@@ -3,21 +3,22 @@ import { useNavigate } from 'react-router-dom'
 import { AuthCard, AuthLayout } from '../components/auth/AuthLayout'
 import { FormError, PrimaryButton } from '../components/auth/Buttons'
 import { FieldMessage, ThemedIcon, TextField } from '../components/auth/Fields'
+import { borderClass, inputClass, labelClass } from '../components/auth/styles'
 import { useAuth } from '../lib/auth'
 import { useProfile, updateProfile, profileErrorMessage } from '../lib/profile'
 import { avatarPathFromUrl, isAcceptableAvatar, removeAvatar, uploadAvatar, AVATAR_TYPES } from '../lib/avatar'
 import { dobToParts, parseDob, type DobParts } from '../lib/dob'
 import { MSG } from '../lib/messages'
-import avatarCircleLight from '../assets/figma/avatar-circle-light.svg'
-import avatarCircleDark from '../assets/figma/avatar-circle-dark.svg'
-import avatarPersonLight from '../assets/raster/avatar-person-light@3x.png'
-import avatarPersonDark from '../assets/raster/avatar-person-dark@3x.png'
-import badgeLight from '../assets/raster/avatar-edit-badge-light@3x.png'
-import badgeDark from '../assets/raster/avatar-edit-badge-dark@3x.png'
-import pencilLight from '../assets/figma/icon-pencil-light.svg'
-import pencilDark from '../assets/figma/icon-pencil-dark.svg'
-import nameLight from '../assets/figma/icon-name-light.svg'
-import nameDark from '../assets/figma/icon-name-dark.svg'
+import avatarCircleLight from '../assets/gourney/avatar-circle-light.svg'
+import avatarCircleDark from '../assets/gourney/avatar-circle-dark.svg'
+import avatarPersonLight from '../assets/gourney/raster/avatar-person-light@3x.png'
+import avatarPersonDark from '../assets/gourney/raster/avatar-person-dark@3x.png'
+import badgeLight from '../assets/gourney/raster/avatar-badge-light@3x.png'
+import badgeDark from '../assets/gourney/raster/avatar-badge-dark@3x.png'
+import pencilLight from '../assets/gourney/icon-pencil-light.svg'
+import pencilDark from '../assets/gourney/icon-pencil-dark.svg'
+import nameLight from '../assets/gourney/icon-name-light.svg'
+import nameDark from '../assets/gourney/icon-name-dark.svg'
 
 type Errors = { name?: string; dob?: string; photo?: string }
 
@@ -53,7 +54,10 @@ function AvatarPicker({
             <img src={avatarCircleLight} alt="" aria-hidden width={140} height={140} className="absolute inset-0 dark:hidden" />
             <img src={avatarCircleDark} alt="" aria-hidden width={140} height={140} className="absolute inset-0 hidden dark:block" />
             <img src={avatarPersonLight} alt="" aria-hidden width={140} height={140} className="absolute inset-0 dark:hidden" />
-            <img src={avatarPersonDark} alt="" aria-hidden width={140} height={140} className="absolute inset-0 hidden dark:block" />
+            {/* Dark artwork is exported cropped (106×110 at 17,30); clipped to the circle like Figma's mask. */}
+            <span aria-hidden className="absolute inset-0 hidden overflow-hidden rounded-full dark:block">
+              <img src={avatarPersonDark} alt="" width={106} height={110} className="absolute left-[17px] top-[30px] h-[110px] w-[106px]" />
+            </span>
           </>
         )}
 
@@ -64,7 +68,7 @@ function AvatarPicker({
           disabled={disabled}
           aria-label={label}
           aria-describedby={error ? msgId : undefined}
-          className="absolute left-[96px] top-[100px] h-[43px] w-[43px] rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-lime disabled:cursor-not-allowed"
+          className="absolute left-[96px] top-[100px] h-[43px] w-[43px] rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-frog disabled:cursor-not-allowed"
         >
           <img src={badgeLight} alt="" aria-hidden width={43} height={43} className="absolute inset-0 dark:hidden" />
           <img src={badgeDark} alt="" aria-hidden width={43} height={43} className="absolute inset-0 hidden dark:block" />
@@ -90,7 +94,7 @@ function AvatarPicker({
   )
 }
 
-/** One DD / MM / YYYY box (Figma "DOB": 120×45, 15px corners, centred text). */
+/** One DD / MM / YYYY box (Figma: 100×40, same style as the other fields, centred text). */
 function DobBox({
   label,
   placeholder,
@@ -129,14 +133,7 @@ function DobBox({
       disabled={disabled}
       onChange={(e) => onChange(e.target.value.replace(/\D/g, '').slice(0, maxLength))}
       onKeyDown={onKeyDown}
-      className={
-        'block h-[45px] w-full min-w-0 appearance-none rounded-input border-2 bg-bright text-center text-[17px] font-bold text-bokara ' +
-        'placeholder:text-bokara/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-lime ' +
-        'dark:bg-bokara dark:text-bright dark:placeholder:text-whisper/15 disabled:opacity-60 ' +
-        (invalid
-          ? 'border-error dark:border-error-dark'
-          : 'border-whisper focus:border-lime dark:border-lime/20 dark:focus:border-lime')
-      }
+      className={`${inputClass} min-w-0 px-2 text-center ${borderClass(invalid)}`}
     />
   )
 }
@@ -241,18 +238,18 @@ export default function CreateProfile() {
   }
 
   return (
-    <AuthLayout swirl="profile">
-      <AuthCard>
-        <h1 className="text-center text-[40px] font-bold leading-[normal] text-bokara dark:text-whisper">Create profile</h1>
+    <AuthLayout>
+      <AuthCard className="pb-[40px] pt-[34px]">
+        <h1 className="text-center font-display text-[40px] font-bold leading-[45px] text-nordic dark:text-whiteout">Create profile</h1>
 
         <form noValidate onSubmit={onSubmit}>
-          <div className="mt-[21px]">
+          <div className="mt-5">
             <AvatarPicker previewUrl={previewUrl} onPick={onPick} disabled={saving} error={errors.photo} />
           </div>
 
           <TextField
-            className="mt-[30px]"
-            label="Name"
+            className="mt-[22px]"
+            label="Account name"
             name="name"
             autoComplete="name"
             maxLength={50}
@@ -267,8 +264,8 @@ export default function CreateProfile() {
             disabled={saving}
           />
 
-          <fieldset className="mt-5" aria-describedby={errors.dob ? dobMsgId : undefined}>
-            <legend className="mb-[4px] block pl-0.5 text-[12px] font-medium text-bokara dark:text-whisper">Date of birth</legend>
+          <fieldset className="mt-[13px]" aria-describedby={errors.dob ? dobMsgId : undefined}>
+            <legend className={labelClass}>Date of birth</legend>
             <div className="grid grid-cols-3 gap-5">
               <DobBox
                 inputRef={dayRef}
@@ -307,15 +304,16 @@ export default function CreateProfile() {
           </fieldset>
 
           {formError && (
-            <div className="mt-5">
+            <div className="mt-[13px]">
               <FormError message={formError} />
             </div>
           )}
 
-          <PrimaryButton type="submit" className="mt-[38px]" loading={saving} loadingText="Saving…">
+          {/* Figma: whole label Whiteout; in light mode "gourney!" uses the Teal Kiss → Dark Side gradient. */}
+          <PrimaryButton type="submit" className="mt-[28px] dark:text-whiteout" loading={saving} loadingText="Saving…">
             Let’s{' '}
-            <span className="bg-gradient-to-b from-lime to-hunter bg-clip-text text-transparent dark:from-bright dark:to-sage">
-              gather!
+            <span className="bg-gradient-to-b from-tealkiss to-darkside bg-clip-text text-transparent dark:bg-none dark:text-whiteout">
+              gourney!
             </span>
           </PrimaryButton>
         </form>

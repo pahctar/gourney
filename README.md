@@ -1,4 +1,4 @@
-# Gather
+# Gourney
 
 Plan trips and meetups around friends' availability. Mobile-first web app.
 
@@ -43,6 +43,14 @@ To sign up with any address, either turn **Confirm email** off for local testing
 ```bash
 npm test          # unit and page tests (no network)
 npm run test:db   # database migrations + row-level security tests (pgTAP)
+```
+
+## Design assets
+
+Figma exports live in `src/assets/gourney/`. Artwork with shading filters, the auth-page backgrounds and the favicons are generated from them:
+
+```bash
+npm run assets:build
 ```
 
 `npm run test:db` needs a local Postgres 15+ with pgTAP (e.g. `brew install postgresql@16 pgtap` on macOS). With Docker and the Supabase CLI you can run `supabase test db` instead.

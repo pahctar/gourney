@@ -2,17 +2,19 @@ import { useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate, type Location } from 'react-router-dom'
 import { AuthCard, AuthLayout } from '../components/auth/AuthLayout'
 import { FormError, GoogleButton, OrDivider, PrimaryButton } from '../components/auth/Buttons'
+import { linkClass } from '../components/auth/styles'
 import { PasswordField, TextField } from '../components/auth/Fields'
 import { supabase, isSupabaseConfigured } from '../lib/supabase'
 import { withTimeout } from '../lib/timeout'
 import { loginErrorMessage } from '../lib/authErrors'
 import { MSG } from '../lib/messages'
 import { validateEmail, validateLoginPassword } from '../lib/validation'
-import logo from '../assets/raster/logo@3x.png'
-import wordLight from '../assets/raster/wordmark-gather-light@3x.png'
-import wordDark from '../assets/raster/wordmark-gather-dark@3x.png'
-import emailLight from '../assets/figma/icon-email-light.svg'
-import emailDark from '../assets/figma/icon-email-dark.svg'
+import logoLight from '../assets/gourney/raster/logo-light-theme@3x.png'
+import logoDark from '../assets/gourney/raster/logo-dark-theme@3x.png'
+import wordLight from '../assets/gourney/raster/wordmark-light@3x.png'
+import wordDark from '../assets/gourney/raster/wordmark-dark@3x.png'
+import emailLight from '../assets/gourney/icon-email-light.svg'
+import emailDark from '../assets/gourney/icon-email-dark.svg'
 
 type FieldErrors = { email?: string; password?: string }
 
@@ -63,20 +65,20 @@ export default function Login() {
   }
 
   return (
-    <AuthLayout swirl="login">
-      <AuthCard>
-        <img src={logo} alt="" aria-hidden width={90} height={69} className="mx-auto" />
+    <AuthLayout>
+      <AuthCard className="pt-[29px]">
+        <img src={logoLight} alt="" aria-hidden width={81.63} height={62.71} className="mx-auto h-[62.71px] w-[81.63px] dark:hidden" />
+        <img src={logoDark} alt="" aria-hidden width={81.63} height={62.71} className="mx-auto hidden h-[62.71px] w-[81.63px] dark:block" />
 
-        <h1 className="mt-[22px] flex items-start justify-center gap-4 text-[40px] font-bold leading-[45px] text-bokara dark:text-whisper">
+        {/* "Let's" (41.55px Comfortaa) + the "gourney" artwork, 18px apart, as in Figma. */}
+        <h1 className="mt-[13px] flex items-start justify-center gap-[18px] font-display text-[41.55px] font-bold leading-[46px] text-nordic dark:text-whiteout">
           <span>Let’s</span>
-          <img src={wordLight} alt="gather" width={130} height={41} className="mt-1 dark:hidden" />
-          <img src={wordDark} alt="gather" width={130} height={41} className="mt-1 hidden dark:block" />
+          <img src={wordLight} alt="gourney" width={176} height={35} className="mt-[12.5px] h-[35px] w-[176px] dark:hidden" />
+          <img src={wordDark} alt="gourney" width={176} height={35} className="mt-[12.5px] hidden h-[35px] w-[176px] dark:block" />
         </h1>
-        <p className="mt-2 text-center text-[15px] font-bold text-bokara/70 dark:text-whisper/70">
-          Log-in to pick up where you left off
-        </p>
+        <p className="mt-[2px] text-center text-[12px] text-nordic/50 dark:text-whiteout/50">Log-in to pick up where you left off</p>
 
-        <form noValidate onSubmit={onSubmit} className="mt-10">
+        <form noValidate onSubmit={onSubmit} className="mt-[26px]">
           <TextField
             label="Email address"
             type="email"
@@ -94,7 +96,7 @@ export default function Login() {
             disabled={loading}
           />
           <PasswordField
-            className="mt-5"
+            className="mt-[13px]"
             label="Password"
             name="password"
             autoComplete="current-password"
@@ -106,29 +108,26 @@ export default function Login() {
           />
 
           {formError && (
-            <div className="mt-5">
+            <div className="mt-[13px]">
               <FormError message={formError} />
             </div>
           )}
 
-          <PrimaryButton type="submit" className="mt-[38px]" loading={loading} loadingText="Logging in…">
+          <PrimaryButton type="submit" className="mt-[23px]" loading={loading} loadingText="Logging in…">
             Log-in
           </PrimaryButton>
         </form>
 
-        <div className="mt-5">
+        <div className="mt-[19px]">
           <OrDivider />
         </div>
-        <div className="mt-5">
+        <div className="mt-[15px]">
           <GoogleButton />
         </div>
 
-        <p className="mt-[31px] text-center text-[15px] font-bold text-bokara/70 dark:text-whisper/70">
-          New to gather?{' '}
-          <Link
-            to="/signup"
-            className="text-lime underline decoration-[10%] underline-offset-2 hover:text-hunter focus:outline-none focus-visible:rounded focus-visible:ring-2 focus-visible:ring-lime dark:hover:text-sage"
-          >
+        <p className="mt-[31px] text-center text-[12px] text-nordic/50 dark:text-whiteout/50">
+          New to gourney?{' '}
+          <Link to="/signup" className={linkClass}>
             Create an account
           </Link>
         </p>

@@ -1,5 +1,7 @@
 # Decisions log
 
+> The app was renamed from **Gather** to **Gourney** on 8 Dec 2026 (new Figma file "Gourney [UI]"). Entries below that mention Gather copy or the old `figma/` / `raster/` asset folders describe the earlier design.
+
 Inconsistencies between the brief (BRIEF.md), the lo-fi wireframes, and the Figma
 frames, and how each was resolved. Newest entries at the bottom of each section.
 
@@ -63,4 +65,25 @@ except where the brief sets data, permission, or security rules.
 | T3 | All Supabase requests go through `fetchWithTimeout` (15 s). Built on AbortController + setTimeout, not `AbortSignal.timeout`. | Brief: never hang on "Creating…". `AbortSignal.timeout` is missing in older Safari. |
 | T4 | Light/dark uses Tailwind `darkMode: 'media'` (system setting only, no toggle). | Per product owner. |
 | T6 | Database tests (pgTAP) run against a small stand-in for Supabase's `auth` schema and roles (`supabase/tests/local/supabase-shim.sql`) so they work on plain Postgres without Docker. The same test file runs with `supabase test db`. | Lets the RLS rules be verified here and in CI. The shim is never applied to a real project. |
-| T5 | Figma assets that use SVG filters (logo, wordmarks, hero "gather", feature-card icons, avatar, avatar edit badge) ship as **3× PNGs**, rendered from the exact Figma SVGs by `npm run assets:rasterize` (scripts/rasterize-assets.cjs). Each is rendered at **12× and downscaled to 3×** (supersampling). The source SVGs stay in `src/assets/figma/`. Field icons, dividers, the Google icon and swirl backgrounds stay SVG. | Figma's inner-shadow export builds a hard 0/1 alpha mask (`hardAlpha`) from the shape, which throws away edge anti-aliasing, so the shapes have jagged edges in **every** browser. Safari also renders filters at low resolution. Attempts that didn't fix it: inlining the SVG, and a plain 3× render. Supersampling turns the jagged steps into smooth edges. If the logo is later redrawn without filter effects (e.g. shading as gradient fills), it can go back to plain SVG. `swirl-profile-*` are soft blurs where this doesn't show, so they stay SVG. |
+| T5 | Figma assets that use SVG filters (logo, wordmarks, hero "gather", feature-card icons, avatar, avatar edit badge) ship as **3× PNGs**, rendered from the exact Figma SVGs by `npm run assets:build` (scripts/build-assets.cjs; was assets:rasterize). Each is rendered at **12× and downscaled to 3×** (supersampling). The source SVGs stay in `src/assets/figma/`. Field icons, dividers, the Google icon and swirl backgrounds stay SVG. | Figma's inner-shadow export builds a hard 0/1 alpha mask (`hardAlpha`) from the shape, which throws away edge anti-aliasing, so the shapes have jagged edges in **every** browser. Safari also renders filters at low resolution. Attempts that didn't fix it: inlining the SVG, and a plain 3× render. Supersampling turns the jagged steps into smooth edges. If the logo is later redrawn without filter effects (e.g. shading as gradient fills), it can go back to plain SVG. `swirl-profile-*` are soft blurs where this doesn't show, so they stay SVG. |
+
+## Gourney redesign (8 Dec 2026)
+
+Source: Figma "Gourney [UI]" (file hpSsvmLQ4HrF7JGPFPUziP).
+
+| # | Inconsistency / gap | Resolution |
+|---|---|---|
+| G1 | App renamed Gather → Gourney. | All copy, page title, package name, README. The GitHub repo and folder are still `gather` (renaming them is optional and changes nothing in the app). |
+| G2 | New design system. | Palette from the CI frame as Tailwind colours (`whiteout`, `nordic`, `feather`, `frog`, `tealkiss`, `darkside`, `ulthuan`, `teal`, `sugar`, `mushroom`, `salmon`, `crimson`, `orchid`, `lavender`, `lilac`). Fonts: Figtree (UI text) + Comfortaa (headings), self-hosted. Card 430px / 35px corners / 3px border; fields and buttons 340×40, 18.4px corners. |
+| G3 | Sign-up's second field is labelled "Password" in Figma. | Labelled "Confirm password" (product owner). |
+| G4 | The new Sign-up has no "At least 8 characters" hint and no way back to Log-in. | Both kept (product owner; the brief requires the hint). The card is therefore taller than Figma's 577px. |
+| G5 | Create profile renames "Name" to "Account name". | Followed; its error is now "Account name is required." The stored field is still `display_name`. |
+| G6 | Username placeholder is "@username". | Followed. The field strips a typed "@" (it is not part of the username). |
+| G7 | Button text colour differs per frame in dark mode: Nordic Noir on Log-in, Feather on Sign-up, Whiteout on Create profile. In light mode it is Whiteout. | Light: Whiteout. Dark: Nordic Noir on Log-in and Sign-up (Feather is visually identical on Kiss a Frog), Whiteout on Create profile as designed. Note: Whiteout on Kiss a Frog has low contrast (≈1.8:1, below WCAG AA). Worth a design check. |
+| G8 | Sign-up [Dark] and Create profile [Dark] couldn't be read through the Figma MCP (Starter-plan call limit). | Read through the Figma REST API with a read-only personal access token instead: exact colours for the dark feature cards, the dark hero wordmark, and the dark avatar / badge / pencil. The REST export of the dark avatar figure is cropped (106×110 at 17,30); it is clipped to the 140px circle like Figma's mask. |
+| G9 | The Log-in / Sign-up / Create profile backgrounds are four 200px-blurred shapes plus a blurred swirl. | Composited once per theme by `npm run assets:build` into `auth-bg-light.jpg` / `auth-bg-dark.jpg` (3200×1800, centred like the frame), instead of live SVG blurs, which are slow and low-resolution in Safari. |
+| G10 | "Vector 3" (a 1422×527 blob below the visible 1024px frame) exported as an empty SVG. | Dropped; it is outside the visible frame. Reported to Figma. |
+| G11 | Browser tab icon and Safari top bar. | Product owner: "Gourney Logo [Dark]" on light browser chrome, "[Light]" on dark. Favicons are PNGs with `media="(prefers-color-scheme: …)"`; `theme-color` is Whiteout / Feather so Safari's bar matches the page. Some Safari versions ignore the media attribute on icons and always show the first (light) one. |
+| G12 | "Home BG" frames (1440×2048). | Product owner: the background for every page after Log-in / Sign-up / Create profile; it repeats vertically when scrolling. Exported as JPEG (light and dark); the top and bottom edges match (mean difference ≤ 3/255), so the repeat is seamless. Used from the Home step on. |
+| G13 | Heading artwork ("gourney") sat 1.5–2.5px above the "Let's" baseline when placed at Figma's coordinates (Figma and browsers position text differently). | Nudged down; measured from rendered pixels, the baselines now match within 0.5px. |
+

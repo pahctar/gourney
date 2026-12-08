@@ -29,7 +29,7 @@ export const MSG = {
   dbNotSetUp: "The database isn't set up yet. Run the Supabase migrations (see README).",
 
   // Create profile
-  nameRequired: 'Name is required.',
+  nameRequired: 'Account name is required.',
   dobIncomplete: 'Enter a full date of birth, or leave it blank.',
   dobInvalid: 'Enter a real date of birth.',
   photoInvalid: 'Photos must be JPG, PNG or WebP, up to 5 MB.',
@@ -42,6 +42,6 @@ export const MSG = {
   timeout: TIMEOUT_MESSAGE,
   network: "Can't reach the server. Check your connection and try again.",
   rateLimited: 'Too many attempts. Wait a minute and try again.',
-  notConfigured: "Gather isn't connected to Supabase yet. Add your keys to .env.local and restart the dev server.",
+  notConfigured: "Gourney isn't connected to Supabase yet. Add your keys to .env.local and restart the dev server.",
   unknown: 'Something went wrong. Please try again.',
 } as const
