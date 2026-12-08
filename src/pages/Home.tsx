@@ -75,9 +75,10 @@ function Friends() {
         Friends
       </h2>
       <p
-        className={`mt-3 flex min-h-[60px] items-center justify-center rounded-[14px] border-2 border-frog/15 bg-whiteout px-4 py-3 text-center text-[13px] [text-wrap:balance] ${describe} dark:border-ulthuan/10 dark:bg-feather`}
+        className={`mt-3 flex min-h-[60px] flex-col items-center justify-center rounded-[14px] border-2 border-frog/15 bg-whiteout px-4 py-3 text-center text-[13px] ${describe} dark:border-ulthuan/10 dark:bg-feather`}
       >
-        No friends yet. Add a friend to see when they’re free.
+        <span>No friends yet</span>
+        <span>Add a friend to see when they’re free</span>
       </p>
       <Link
         to="/friends/add"
