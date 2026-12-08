@@ -1,0 +1,32 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="45.481" height="50.0296" viewBox="0 0 45.481 50.0296" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Union" filter="url(#filter0_di_0_23)">
+<path d="M22.7416 22.3268C26.723 22.3268 30.8678 23.0368 34.3038 24.7012C37.7457 26.3688 40.4871 29.0014 41.612 32.8328C42.1743 34.7492 41.6739 36.4986 40.4794 37.8811C39.3659 39.1694 37.7027 40.0899 35.9232 40.7636C32.3377 42.1208 27.4695 42.7525 22.7416 42.7526C18.0138 42.7525 13.1464 42.1208 9.56087 40.7636C7.78155 40.09 6.12091 39.1686 5.0074 37.8811C3.81307 36.499 3.30527 34.7496 3.8677 32.8328C4.99253 29.0011 7.73728 26.3689 11.1794 24.7012C14.6154 23.0369 18.7602 22.3268 22.7416 22.3268Z" fill="url(#paint0_linear_0_23)"/>
+<path d="M22.7416 0C28.5813 0.000248723 33.3142 4.57191 33.3143 10.2129C33.3143 15.8539 28.5813 20.4255 22.7416 20.4258C16.9017 20.4257 12.1689 15.854 12.1689 10.2129C12.169 4.5718 16.9018 8.33056e-05 22.7416 0Z" fill="url(#paint1_linear_0_23)"/>
+</g>
+<defs>
+<filter id="filter0_di_0_23" x="4.78136e-09" y="0" width="45.481" height="50.0296" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="3.63852"/>
+<feGaussianBlur stdDeviation="1.81926"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.15 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_23"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_23" result="shape"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dx="1.63733" dy="1.63733"/>
+<feGaussianBlur stdDeviation="2.04667"/>
+<feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.964706 0 0 0 0 0.94902 0 0 0 0 0.945098 0 0 0 0.4 0"/>
+<feBlend mode="normal" in2="shape" result="effect2_innerShadow_0_23"/>
+</filter>
+<linearGradient id="paint0_linear_0_23" x1="22.7405" y1="0" x2="22.7405" y2="42.7526" gradientUnits="userSpaceOnUse">
+<stop stop-color="#F2E2A4"/>
+<stop offset="1" stop-color="#B49753"/>
+</linearGradient>
+<linearGradient id="paint1_linear_0_23" x1="22.7405" y1="0" x2="22.7405" y2="42.7526" gradientUnits="userSpaceOnUse">
+<stop stop-color="#F2E2A4"/>
+<stop offset="1" stop-color="#B49753"/>
+</linearGradient>
+</defs>
+</svg>
