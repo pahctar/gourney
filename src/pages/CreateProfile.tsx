@@ -239,16 +239,16 @@ export default function CreateProfile() {
 
   return (
     <AuthLayout>
-      <AuthCard className="pb-[40px] pt-[34px]">
-        <h1 className="text-center font-display text-[40px] font-bold leading-[45px] text-nordic dark:text-whiteout">Create profile</h1>
+      <AuthCard className="pt-[28px]">
+        <h1 className="text-center font-display text-[36px] font-bold leading-[41px] text-nordic dark:text-whiteout">Create profile</h1>
 
         <form noValidate onSubmit={onSubmit}>
-          <div className="mt-5">
+          <div className="mt-4">
             <AvatarPicker previewUrl={previewUrl} onPick={onPick} disabled={saving} error={errors.photo} />
           </div>
 
           <TextField
-            className="mt-[22px]"
+            className="mt-[18px]"
             label="Account name"
             name="name"
             autoComplete="name"
@@ -264,7 +264,7 @@ export default function CreateProfile() {
             disabled={saving}
           />
 
-          <fieldset className="mt-[13px]" aria-describedby={errors.dob ? dobMsgId : undefined}>
+          <fieldset className="mt-[11px]" aria-describedby={errors.dob ? dobMsgId : undefined}>
             <legend className={labelClass}>Date of birth</legend>
             <div className="grid grid-cols-3 gap-5">
               <DobBox
@@ -304,13 +304,13 @@ export default function CreateProfile() {
           </fieldset>
 
           {formError && (
-            <div className="mt-[13px]">
+            <div className="mt-[11px]">
               <FormError message={formError} />
             </div>
           )}
 
           {/* Figma: whole label Whiteout; in light mode "gourney!" uses the Teal Kiss → Dark Side gradient. */}
-          <PrimaryButton type="submit" className="mt-[28px] dark:text-whiteout" loading={saving} loadingText="Saving…">
+          <PrimaryButton type="submit" className="mt-[22px] dark:text-whiteout" loading={saving} loadingText="Saving…">
             Let’s{' '}
             <span className="bg-gradient-to-b from-tealkiss to-darkside bg-clip-text text-transparent dark:bg-none dark:text-whiteout">
               gourney!

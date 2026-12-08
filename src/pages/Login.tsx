@@ -66,7 +66,7 @@ export default function Login() {
 
   return (
     <AuthLayout>
-      <AuthCard className="pt-[29px]">
+      <AuthCard className="pt-6">
         <img src={logoLight} alt="" aria-hidden width={81.63} height={62.71} className="mx-auto h-[62.71px] w-[81.63px] dark:hidden" />
         <img src={logoDark} alt="" aria-hidden width={81.63} height={62.71} className="mx-auto hidden h-[62.71px] w-[81.63px] dark:block" />
 
@@ -78,7 +78,7 @@ export default function Login() {
         </h1>
         <p className="mt-[2px] text-center text-[12px] text-nordic/50 dark:text-whiteout/50">Log-in to pick up where you left off</p>
 
-        <form noValidate onSubmit={onSubmit} className="mt-[26px]">
+        <form noValidate onSubmit={onSubmit} className="mt-5">
           <TextField
             label="Email address"
             type="email"
@@ -96,7 +96,7 @@ export default function Login() {
             disabled={loading}
           />
           <PasswordField
-            className="mt-[13px]"
+            className="mt-[11px]"
             label="Password"
             name="password"
             autoComplete="current-password"
@@ -108,24 +108,24 @@ export default function Login() {
           />
 
           {formError && (
-            <div className="mt-[13px]">
+            <div className="mt-[11px]">
               <FormError message={formError} />
             </div>
           )}
 
-          <PrimaryButton type="submit" className="mt-[23px]" loading={loading} loadingText="Logging in…">
+          <PrimaryButton type="submit" className="mt-[18px]" loading={loading} loadingText="Logging in…">
             Log-in
           </PrimaryButton>
         </form>
 
-        <div className="mt-[19px]">
+        <div className="mt-3">
           <OrDivider />
         </div>
-        <div className="mt-[15px]">
+        <div className="mt-3">
           <GoogleButton />
         </div>
 
-        <p className="mt-[31px] text-center text-[12px] text-nordic/50 dark:text-whiteout/50">
+        <p className="mt-5 text-center text-[12px] text-nordic/50 dark:text-whiteout/50">
           New to gourney?{' '}
           <Link to="/signup" className={linkClass}>
             Create an account

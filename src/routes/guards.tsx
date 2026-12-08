@@ -37,7 +37,7 @@ function ProfileLoadError({ message, onRetry }: { message: string; onRetry: () =
   const { signOut } = useAuth()
   return (
     <AuthLayout>
-      <AuthCard className="pt-[34px] text-center">
+      <AuthCard className="pt-[28px] text-center">
         <p role="alert" className="text-[14px] font-medium text-nordic dark:text-whiteout">
           {message}
         </p>

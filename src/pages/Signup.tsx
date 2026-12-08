@@ -33,15 +33,15 @@ type FieldErrors = Partial<Record<Field, string>>
  * (x 148, y 193 in the 1440 frame). Below xl: a smaller centred version.
  */
 function Hero() {
-  const art = 'h-[38.7px] w-[195px] xl:absolute xl:left-[261.4px] xl:top-[29px] xl:h-[71.36px] xl:w-[359.76px]'
+  const art = 'h-[33.7px] w-[170px] xl:absolute xl:left-[261.4px] xl:top-[29px] xl:h-[71.36px] xl:w-[359.76px]'
   return (
     <div className="text-center xl:text-left">
-      <h1 className="flex items-start justify-center gap-[17px] font-display text-[46px] font-bold leading-[52px] text-nordic xl:relative xl:block xl:h-[95px] xl:text-[84.83px] xl:leading-[95px] dark:text-whiteout">
+      <h1 className="flex items-start justify-center gap-[15px] font-display text-[40px] font-bold leading-[45px] text-nordic xl:relative xl:block xl:h-[95px] xl:text-[84.83px] xl:leading-[95px] dark:text-whiteout">
         <span className="xl:absolute xl:left-[25px] xl:top-0">Let’s</span>
-        <img src={heroLight} alt="gourney" width={360} height={71} className={`mt-[16px] xl:mt-0 ${art} dark:hidden`} />
-        <img src={heroDark} alt="gourney" width={360} height={71} className={`mt-[16px] hidden xl:mt-0 ${art} dark:block`} />
+        <img src={heroLight} alt="gourney" width={360} height={71} className={`mt-[13px] xl:mt-0 ${art} dark:hidden`} />
+        <img src={heroDark} alt="gourney" width={360} height={71} className={`mt-[13px] hidden xl:mt-0 ${art} dark:block`} />
       </h1>
-      <p className="mt-1 font-display text-[18px] font-bold text-tealkiss/70 xl:ml-[34px] xl:mt-[22px] xl:text-[30px] dark:text-ulthuan/70">
+      <p className="mt-0.5 font-display text-[16px] font-bold text-tealkiss/70 xl:ml-[34px] xl:mt-[22px] xl:text-[30px] dark:text-ulthuan/70">
         go together, journey together
       </p>
     </div>
@@ -163,7 +163,7 @@ export default function Signup() {
         - xl (≥1280px): Figma layout. Hero + scattered feature cards left, card right.
         - below: heading, card, then the feature cards stacked.
       */}
-      <div className="relative flex w-full max-w-[430px] flex-col items-center gap-8 xl:w-[1144px] xl:max-w-none xl:flex-row xl:gap-0 xl:pr-[20px]">
+      <div className="relative flex w-full max-w-[430px] flex-col items-center gap-5 xl:w-[1144px] xl:max-w-none xl:flex-row xl:gap-0 xl:pr-[20px]">
         {/* 900–1279px: vertical feature cards beside the heading and form (left: Available + Group, right: Plan). */}
         <div className="absolute inset-y-0 right-full mr-[clamp(20px,4vw,64px)] hidden min-[900px]:block xl:hidden">
           <FeatureCards layout="side-left" />
@@ -178,10 +178,10 @@ export default function Signup() {
           </div>
         </div>
 
-        <AuthCard className="shrink-0 pt-[34px]">
+        <AuthCard className="shrink-0 pt-[28px]">
           {sentTo ? (
             <div className="py-6 text-center" role="status">
-              <h2 className="font-display text-[40px] font-bold leading-[45px] text-nordic dark:text-whiteout">Check your inbox</h2>
+              <h2 className="font-display text-[36px] font-bold leading-[41px] text-nordic dark:text-whiteout">Check your inbox</h2>
               <p className="mt-4 text-[14px] text-nordic/50 dark:text-whiteout/50">
                 We sent a confirmation link to
                 {/* Own line; only very long addresses wrap, and only when they must. */}
@@ -196,13 +196,13 @@ export default function Signup() {
             <>
               {/* Figma: the heading starts 5px left of the fields. */}
               <div className="-ml-[5px]">
-                <h2 className="font-display text-[40px] font-bold leading-[45px] text-nordic dark:text-whiteout">Get started</h2>
-                <p className="mt-[5px] pl-[1px] text-[12px] text-nordic/50 dark:text-whiteout/50">
+                <h2 className="font-display text-[36px] font-bold leading-[41px] text-nordic dark:text-whiteout">Get started</h2>
+                <p className="mt-1 pl-[1px] text-[12px] text-nordic/50 dark:text-whiteout/50">
                   Welcome to gourney! Let’s create an account
                 </p>
               </div>
 
-              <form noValidate onSubmit={onSubmit} className="mt-[26px]">
+              <form noValidate onSubmit={onSubmit} className="mt-5">
                 <TextField
                   label="Username"
                   name="username"
@@ -223,7 +223,7 @@ export default function Signup() {
                   disabled={loading}
                 />
                 <TextField
-                  className="mt-[13px]"
+                  className="mt-[11px]"
                   label="Email address"
                   type="email"
                   name="email"
@@ -243,7 +243,7 @@ export default function Signup() {
                   disabled={loading}
                 />
                 <PasswordField
-                  className="mt-[13px]"
+                  className="mt-[11px]"
                   label="Password"
                   name="new-password"
                   autoComplete="new-password"
@@ -258,7 +258,7 @@ export default function Signup() {
                   disabled={loading}
                 />
                 <PasswordField
-                  className="mt-[13px]"
+                  className="mt-[11px]"
                   label="Confirm password"
                   name="confirm-password"
                   autoComplete="new-password"
@@ -273,24 +273,24 @@ export default function Signup() {
                 />
 
                 {formError && (
-                  <div className="mt-[13px]">
+                  <div className="mt-[11px]">
                     <FormError message={formError} />
                   </div>
                 )}
 
-                <PrimaryButton type="submit" className="mt-[23px]" loading={loading} loadingText="Creating account…">
+                <PrimaryButton type="submit" className="mt-[18px]" loading={loading} loadingText="Creating account…">
                   Sign-up
                 </PrimaryButton>
               </form>
 
-              <div className="mt-[16px]">
+              <div className="mt-3">
                 <OrDivider />
               </div>
-              <div className="mt-[15px]">
+              <div className="mt-3">
                 <GoogleButton />
               </div>
 
-              <p className="mt-[16px] text-center text-[12px] text-nordic/50 dark:text-whiteout/50">
+              <p className="mt-3 text-center text-[12px] text-nordic/50 dark:text-whiteout/50">
                 Already have an account?{' '}
                 <Link to="/login" className={linkClass}>
                   Log-in
