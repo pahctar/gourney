@@ -52,7 +52,7 @@ describe('Home', () => {
 
   it('shows empty states instead of sample trips and friends', () => {
     renderAt('/home')
-    expect(screen.getByText('No trips yet.')).toBeInTheDocument()
+    expect(screen.getByText('No trip yet')).toBeInTheDocument()
     expect(screen.getByText('Start planning your first one!')).toBeInTheDocument()
     expect(screen.getByText('No friends yet. Add a friend to see when they’re free.')).toBeInTheDocument()
     expect(screen.queryByText('Let’s go UK')).not.toBeInTheDocument()

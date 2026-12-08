@@ -102,9 +102,10 @@ function EmptyTripCard() {
       className="block w-full max-w-[220px] overflow-hidden rounded-[16px] bg-whiteout shadow-panel transition hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-frog dark:bg-feather dark:shadow-panel-dark"
     >
       <Themed light={tripCoverLight} dark={tripCoverDark} className="aspect-[256/160] w-full object-cover" />
-      <div className="px-4 pb-4 pt-3">
-        <p className="text-[18px] font-bold leading-[22px] text-nordic dark:text-whiteout">No trips yet.</p>
-        <p className={`mt-1 text-[14px] ${describe}`}>Start planning your first one!</p>
+      {/* Text block centred vertically in the area below the cover. */}
+      <div className="flex h-[88px] flex-col justify-center px-4">
+        <p className="text-[18px] font-bold leading-[22px] text-nordic dark:text-whiteout">No trip yet</p>
+        <p className={`mt-1 text-[14px] leading-[17px] ${describe}`}>Start planning your first one!</p>
       </div>
     </Link>
   )
