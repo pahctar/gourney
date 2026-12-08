@@ -11,35 +11,42 @@ import plusHDark from '../assets/gourney/plus-h-dark.svg'
 import plusVLight from '../assets/gourney/plus-v-light.svg'
 import plusVDark from '../assets/gourney/plus-v-dark.svg'
 
+/*
+ * Sizes scale with the window (CSS clamp: min, preferred, max) instead of the
+ * fixed 1440px Figma sizes, so Home reads well from phones to wide screens.
+ * At 1440px the type is about 75% of the Figma frame (product owner: too big).
+ */
 const heading = 'font-display font-bold text-nordic dark:text-whiteout'
 const describe = 'text-nordic/50 dark:text-whiteout/50'
+const sectionTitle = `${heading} text-[clamp(22px,0.8vw+14px,28px)]`
+const sectionGap = 'mt-[clamp(28px,3vw,48px)]'
 
-/** Big green button: Kiss a Frog, 18.4px corners, 22px Figtree Medium (Figma "Start planning"). */
+/** Main green button (Figma "Start planning"): Kiss a Frog, 16px corners. */
 const bigButton =
-  'inline-flex h-14 items-center justify-center rounded-field bg-frog px-6 text-[22px] font-medium text-whiteout transition hover:brightness-[1.04] focus:outline-none focus-visible:ring-2 focus-visible:ring-frog focus-visible:ring-offset-2 dark:text-nordic'
+  'inline-flex h-12 items-center justify-center rounded-[16px] bg-frog px-7 text-[18px] font-medium text-whiteout transition hover:brightness-[1.04] focus:outline-none focus-visible:ring-2 focus-visible:ring-frog focus-visible:ring-offset-2 dark:text-nordic'
 
 /** "This week": today first, then the next six days. Availability isn't built yet, so every day is "not set". */
 function ThisWeek({ today }: { today: Date }) {
   const week = nextSevenDays(today)
   return (
     <section aria-labelledby="this-week">
-      <div className="flex items-center gap-5 pl-[10px]">
-        <h2 id="this-week" className={`${heading} text-[26px]`}>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pl-1">
+        <h2 id="this-week" className={`${heading} text-[22px]`}>
           This week
         </h2>
-        <span className={`rounded-[8px] bg-darkside/15 px-2 py-[2px] text-[14px] ${describe} dark:bg-ulthuan/10`}>Your available date</span>
+        <span className={`rounded-[8px] bg-darkside/15 px-2 py-[2px] text-[12px] ${describe} dark:bg-ulthuan/10`}>Your available date</span>
       </div>
-      <ol className="mt-5 flex justify-between px-[11px]">
+      <ol className="mt-4 flex justify-between gap-1.5 px-1.5">
         {week.map((d) => (
           <li
-            key={d.label}
+            key={d.date.toISOString()}
             aria-label={`${d.date.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}${d.isToday ? ', today' : ''}: not set`}
-            className={`relative h-20 w-10 rounded-t-[20px] border-2 border-b-0 bg-whiteout dark:bg-feather ${
+            className={`relative h-16 max-w-10 flex-1 rounded-t-full border-2 border-b-0 bg-whiteout dark:bg-feather ${
               d.isToday ? 'border-frog' : 'border-frog/15 dark:border-ulthuan/10'
             }`}
           >
             {d.isToday && (
-              <span aria-hidden className="absolute inset-x-0 top-[7px] flex flex-col items-center text-[14px] font-bold leading-[13px] text-frog">
+              <span aria-hidden className="absolute inset-x-0 top-[6px] flex flex-col items-center text-[11px] font-bold leading-[10.5px] text-frog">
                 {'TODAY'.split('').map((c) => (
                   <span key={c}>{c}</span>
                 ))}
@@ -49,9 +56,9 @@ function ThisWeek({ today }: { today: Date }) {
         ))}
       </ol>
       <Themed light={baselineLight} dark={baselineDark} className="h-[3px] w-full" />
-      <div aria-hidden className="mt-[7px] flex justify-between px-[11px]">
+      <div aria-hidden className="mt-1.5 flex justify-between gap-1.5 px-1.5">
         {week.map((d) => (
-          <span key={d.label} className={`w-10 text-center text-[13px] leading-[13px] ${describe}`}>
+          <span key={d.date.toISOString()} className={`max-w-10 flex-1 text-center text-[11px] leading-[13px] ${describe}`}>
             {d.label}
           </span>
         ))}
@@ -63,23 +70,23 @@ function ThisWeek({ today }: { today: Date }) {
 /** "Friends": nobody yet (friends come in a later step), then "Add friend". */
 function Friends() {
   return (
-    <section aria-labelledby="friends" className="mt-5">
-      <h2 id="friends" className={`${heading} pl-[10px] text-[26px]`}>
+    <section aria-labelledby="friends" className="mt-6">
+      <h2 id="friends" className={`${heading} pl-1 text-[22px]`}>
         Friends
       </h2>
       <p
-        className={`mt-[15px] flex min-h-[69px] items-center justify-center rounded-[15px] border-2 border-frog/15 bg-whiteout px-4 py-3 text-center text-[14px] [text-wrap:balance] ${describe} dark:border-ulthuan/10 dark:bg-feather`}
+        className={`mt-3 flex min-h-[60px] items-center justify-center rounded-[14px] border-2 border-frog/15 bg-whiteout px-4 py-3 text-center text-[13px] [text-wrap:balance] ${describe} dark:border-ulthuan/10 dark:bg-feather`}
       >
         No friends yet. Add a friend to see when they’re free.
       </p>
       <Link
         to="/friends/add"
-        className="relative mt-[15px] flex h-14 items-center justify-center rounded-[15px] bg-frog text-[22px] font-medium text-whiteout transition hover:brightness-[1.04] focus:outline-none focus-visible:ring-2 focus-visible:ring-frog focus-visible:ring-offset-2 dark:text-nordic"
+        className="relative mt-3 flex h-12 items-center justify-center rounded-[14px] bg-frog text-[18px] font-medium text-whiteout transition hover:brightness-[1.04] focus:outline-none focus-visible:ring-2 focus-visible:ring-frog focus-visible:ring-offset-2 dark:text-nordic"
       >
-        {/* Figma "+" is two 16px strokes, 34px from the left edge to its centre */}
-        <span aria-hidden className="absolute left-[24px] top-1/2 h-[19px] w-[19px] -translate-y-1/2">
-          <Themed light={plusHLight} dark={plusHDark} className="absolute left-0 top-[8px] h-[3px] w-[19px]" />
-          <Themed light={plusVLight} dark={plusVDark} className="absolute left-0 top-[8px] h-[3px] w-[19px] rotate-90" />
+        {/* Figma "+" (two strokes), scaled down */}
+        <span aria-hidden className="absolute left-5 top-1/2 h-4 w-4 -translate-y-1/2">
+          <Themed light={plusHLight} dark={plusHDark} className="absolute left-0 top-[6.5px] h-[3px] w-4" />
+          <Themed light={plusVLight} dark={plusVDark} className="absolute left-0 top-[6.5px] h-[3px] w-4 rotate-90" />
         </span>
         Add friend
       </Link>
@@ -92,12 +99,12 @@ function EmptyTripCard() {
   return (
     <Link
       to="/trips/new"
-      className="block w-full max-w-[256px] overflow-hidden rounded-[18.5px] bg-whiteout shadow-panel transition hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-frog dark:bg-feather dark:shadow-panel-dark"
+      className="block w-full max-w-[220px] overflow-hidden rounded-[16px] bg-whiteout shadow-panel transition hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-frog dark:bg-feather dark:shadow-panel-dark"
     >
-      <Themed light={tripCoverLight} dark={tripCoverDark} className="h-[160px] w-full object-cover" />
-      <div className="h-[100px] px-5 pt-[15px]">
-        <p className="text-[24px] font-bold leading-[29px] text-nordic dark:text-whiteout">No trips yet.</p>
-        <p className={`mt-1 text-[16px] ${describe}`}>Start planning your first one!</p>
+      <Themed light={tripCoverLight} dark={tripCoverDark} className="aspect-[256/160] w-full object-cover" />
+      <div className="px-4 pb-4 pt-3">
+        <p className="text-[18px] font-bold leading-[22px] text-nordic dark:text-whiteout">No trips yet.</p>
+        <p className={`mt-1 text-[14px] ${describe}`}>Start planning your first one!</p>
       </div>
     </Link>
   )
@@ -108,37 +115,37 @@ export default function Home() {
   const now = new Date()
 
   return (
-    <div className="xl:mr-[408px]">
-      <h1 className={`${heading} break-words text-[34px] leading-tight sm:text-[52px] sm:leading-[normal]`}>
+    <div className="min-[900px]:mr-[304px] xl:mr-[364px]">
+      <h1 className={`${heading} break-words text-[clamp(28px,1.6vw+16px,40px)] leading-[1.15]`}>
         {greetingFor(now)},{' '}
         <span className="bg-gradient-to-b from-tealkiss to-darkside bg-clip-text text-transparent dark:from-whiteout dark:to-frog">
           {profile?.display_name}
         </span>
       </h1>
-      <p className={`mt-[10px] pl-[3px] font-display text-[20px] font-bold sm:text-[26px] ${describe}`}>Ready to gourney?</p>
+      <p className={`mt-2 pl-0.5 font-display text-[clamp(16px,0.5vw+12px,20px)] font-bold ${describe}`}>Ready to gourney?</p>
 
-      <h2 className={`${heading} mt-12 text-[28px] sm:mt-[70px] sm:text-[36px]`}>Create a trip</h2>
-      <Link to="/trips/new" className={`${bigButton} ml-[3px] mt-5 w-[200px] px-0`}>
+      <h2 className={`${sectionTitle} ${sectionGap}`}>Create a trip</h2>
+      <Link to="/trips/new" className={`${bigButton} mt-3`}>
         Start planning
       </Link>
 
-      <div className="mt-12 flex items-end justify-between gap-4 sm:mt-[70px]">
-        <h2 className={`${heading} text-[28px] sm:text-[36px]`}>Your trips</h2>
+      <div className={`${sectionGap} flex items-end justify-between gap-4`}>
+        <h2 className={sectionTitle}>Your trips</h2>
         <Link
           to="/trips"
-          className={`-mb-px rounded font-display text-[18px] font-bold underline sm:mr-5 sm:text-[20px] ${describe} focus:outline-none focus-visible:ring-2 focus-visible:ring-frog`}
+          className={`rounded font-display text-[15px] font-bold underline ${describe} focus:outline-none focus-visible:ring-2 focus-visible:ring-frog`}
         >
           See all
         </Link>
       </div>
-      <div className="mt-5 flex flex-wrap gap-6 sm:ml-[3px]">
+      <div className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(180px,220px))] gap-5">
         <EmptyTripCard />
       </div>
 
-      {/* Figma right "Side Bar": pinned on wide screens, a card below the trips otherwise. */}
+      {/* Figma right "Side Bar": pinned on the right from 900px (300px wide, 360px from 1280px), a card below the trips otherwise. */}
       <aside
         aria-label="This week and friends"
-        className="mt-12 w-full max-w-[400px] rounded-[20px] bg-whiteout px-[25px] pb-[25px] pt-[30px] shadow-panel xl:fixed xl:right-3 xl:top-[68px] xl:mt-0 xl:h-[calc(100vh-80px)] xl:overflow-y-auto dark:bg-feather dark:shadow-panel-dark"
+        className="mt-10 w-full max-w-[420px] rounded-[16px] bg-whiteout px-5 pb-5 pt-6 shadow-panel min-[900px]:fixed min-[900px]:right-3 min-[900px]:top-[68px] min-[900px]:mt-0 min-[900px]:h-[calc(100vh-80px)] min-[900px]:w-[300px] min-[900px]:overflow-y-auto xl:w-[360px] dark:bg-feather dark:shadow-panel-dark"
       >
         <ThisWeek today={now} />
         <Friends />
