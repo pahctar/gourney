@@ -163,7 +163,14 @@ export default function Signup() {
         - xl (≥1280px): Figma layout. Hero + scattered feature cards left, card right.
         - below: heading, card, then the feature cards stacked.
       */}
-      <div className="flex w-full max-w-[430px] flex-col items-center gap-8 xl:w-[1144px] xl:max-w-none xl:flex-row xl:gap-0 xl:pr-[20px]">
+      <div className="relative flex w-full max-w-[430px] flex-col items-center gap-8 xl:w-[1144px] xl:max-w-none xl:flex-row xl:gap-0 xl:pr-[20px]">
+        {/* 900–1279px: vertical feature cards beside the heading and form (left: Available + Group, right: Plan). */}
+        <div className="absolute inset-y-0 right-full mr-[clamp(20px,4vw,64px)] hidden min-[900px]:block xl:hidden">
+          <FeatureCards layout="side-left" />
+        </div>
+        <div className="absolute inset-y-0 left-full ml-[clamp(20px,4vw,64px)] hidden min-[900px]:block xl:hidden">
+          <FeatureCards layout="side-right" />
+        </div>
         <div className="xl:relative xl:h-[650px] xl:w-[694px] xl:shrink-0">
           <Hero />
           <div className="hidden xl:block">
@@ -293,7 +300,11 @@ export default function Signup() {
           )}
         </AuthCard>
 
-        <div className="w-full xl:hidden">
+        {/* 640–899px: three vertical cards in a row under the form. Phones: horizontal cards stacked. */}
+        <div className="hidden w-[600px] max-w-[calc(100vw-32px)] min-[640px]:block min-[900px]:hidden">
+          <FeatureCards layout="row" />
+        </div>
+        <div className="w-full min-[640px]:hidden">
           <FeatureCards layout="stacked" />
         </div>
       </div>

@@ -6,7 +6,8 @@ export const labelClass = 'mb-[2px] block pl-[5px] text-[10px] font-normal text-
 /** Figma field: 340×40, 18.4px corners, 2px border; 14px Figtree Medium text. */
 export const inputClass =
   'block h-10 w-full appearance-none rounded-field border-2 bg-whiteout text-[14px] font-medium text-nordic ' +
-  'placeholder:text-nordic/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-frog ' +
+  // Focus: the 2px border turns Kiss a Frog (same thickness; no extra ring).
+  'placeholder:text-nordic/20 focus:outline-none ' +
   'dark:bg-feather dark:text-whiteout dark:placeholder:text-ulthuan/20 ' +
   'disabled:cursor-not-allowed disabled:opacity-60'
 

@@ -6,31 +6,39 @@ import pinX from '../../assets/gourney/raster/feature-pin-x@3x.png'
 
 /*
  * The three Sign-up feature cards from the Gourney frames (327×164, 41px
- * corners). Positions inside each card come from Figma; on wide screens the
- * cards are slightly rotated and overlap, on small screens they stack.
+ * corners). Positions inside each card come from Figma. See FeatureCards for
+ * the layout at each window size.
  */
 
 type Variant = 'available' | 'plan' | 'group'
 
-// Radial background: Figma's ellipse is 200×100 around the card centre.
+// Radial background: Figma's ellipse is 200×100 around the centre of a
+// 327×164 card (≈61% of each side). `size` keeps that ratio on other shapes.
 // Light: "Available" fill at 80%; "Plan" and "Group" whole card at 80%.
-const BG: Record<Variant, { light: string; dark: string; lightCardOpacity: string }> = {
+const STOPS: Record<Variant, { light: string; dark: string; lightCardOpacity: string }> = {
   available: {
-    light: 'radial-gradient(200px 100px at 50% 50%, rgba(190,193,135,0.8) 0%, rgba(221,222,193,0.8) 50%, rgba(251,251,251,0.8) 100%)',
-    dark: 'radial-gradient(200px 100px at 50% 50%, #747659 0%, #102329 100%)',
+    light: 'rgba(190,193,135,0.8) 0%, rgba(221,222,193,0.8) 50%, rgba(251,251,251,0.8) 100%',
+    dark: '#747659 0%, #102329 100%',
     lightCardOpacity: '',
   },
   plan: {
-    light: 'radial-gradient(200px 100px at 50% 50%, #F2E2A4 0%, #F7EFD0 50%, #FBFBFB 100%)',
-    dark: 'radial-gradient(200px 100px at 50% 50%, #4A6E62 0%, #102329 100%)',
+    light: '#F2E2A4 0%, #F7EFD0 50%, #FBFBFB 100%',
+    dark: '#4A6E62 0%, #102329 100%',
     lightCardOpacity: 'opacity-80 dark:opacity-100',
   },
   group: {
-    light: 'radial-gradient(200px 100px at 50% 50%, #C7E0D9 0%, #FBFBFB 100%)',
-    dark: 'radial-gradient(200px 100px at 50% 50%, #756A81 0%, #102329 100%)',
+    light: '#C7E0D9 0%, #FBFBFB 100%',
+    dark: '#756A81 0%, #102329 100%',
     lightCardOpacity: 'opacity-80 dark:opacity-100',
   },
 }
+const gradient = (stops: string, size: string) => `radial-gradient(${size} at 50% 50%, ${stops})`
+const BG = Object.fromEntries(
+  (Object.keys(STOPS) as Variant[]).map((v) => [
+    v,
+    { light: gradient(STOPS[v].light, '200px 100px'), dark: gradient(STOPS[v].dark, '200px 100px'), lightCardOpacity: STOPS[v].lightCardOpacity },
+  ]),
+) as Record<Variant, { light: string; dark: string; lightCardOpacity: string }>
 
 function Card({
   variant,
@@ -126,7 +134,74 @@ const CARDS = {
   group: { title: ['Go as a', 'Group'] as [string, string], subtitle: 'Invite friends to trip or go solo', icon: <GroupIcon /> },
 }
 
-export function FeatureCards({ layout }: { layout: 'scattered' | 'stacked' }) {
+/**
+ * Vertical version of a feature card (190×236) for medium windows, where the
+ * cards sit beside or under the form instead of the wide Figma layout.
+ * Same colours, icon tile and text; content centred.
+ */
+function VerticalCard({ variant, style }: { variant: Variant; style?: CSSProperties }) {
+  const { title, subtitle, icon } = CARDS[variant]
+  const stops = STOPS[variant]
+  const size = '116px 144px' // 61% of 190×236, like the Figma ellipse
+  return (
+    <li
+      className={`relative h-[236px] w-[190px] shrink-0 list-none overflow-hidden rounded-[34px] border-[1.82px] border-whiteout shadow-[1.64px_1.64px_12.28px_6.55px_rgba(0,0,0,0.03)] dark:border-ulthuan/10 ${stops.lightCardOpacity}`}
+      style={style}
+    >
+      <div aria-hidden className="absolute inset-0 dark:hidden" style={{ backgroundImage: gradient(stops.light, size) }} />
+      <div aria-hidden className="absolute inset-0 hidden dark:block" style={{ backgroundImage: gradient(stops.dark, size) }} />
+      <div className="relative flex h-full flex-col items-center px-3 pt-[22px] text-center">
+        <div
+          aria-hidden
+          className="relative size-[81.87px] shrink-0 rounded-[16.37px] bg-whiteout shadow-[0px_4.09px_12.28px_0px_rgba(0,0,0,0.05)] dark:bg-feather"
+        >
+          {icon}
+        </div>
+        <h2 className="mt-[14px] font-display text-[23px] font-bold leading-[26px] text-nordic dark:text-whiteout">
+          {title[0]}
+          <br />
+          {title[1]}
+        </h2>
+        <p className="mt-2 font-display text-[13.5px] font-medium leading-[17px] text-nordic [text-wrap:balance] dark:text-whiteout">{subtitle}</p>
+      </div>
+    </li>
+  )
+}
+
+export type FeatureLayout = 'scattered' | 'stacked' | 'side-left' | 'side-right' | 'row'
+
+/**
+ * - scattered: wide screens, Figma positions (Available, Group, then Plan on top).
+ * - side-left / side-right: medium windows, vertical cards beside the form
+ *   (left: Available top, Group bottom; right: Plan in the middle).
+ * - row: narrower windows, three vertical cards in a row under the form.
+ * - stacked: phones, the horizontal cards one under another.
+ */
+export function FeatureCards({ layout }: { layout: FeatureLayout }) {
+  if (layout === 'side-left') {
+    return (
+      <ul className="flex h-full flex-col justify-between py-6" aria-label="What you can do with gourney">
+        <VerticalCard variant="available" style={{ transform: 'rotate(-3deg)' }} />
+        <VerticalCard variant="group" style={{ transform: 'rotate(2.5deg) translateX(14px)' }} />
+      </ul>
+    )
+  }
+  if (layout === 'side-right') {
+    return (
+      <ul className="flex h-full flex-col justify-center pt-24" aria-label="More of what you can do with gourney">
+        <VerticalCard variant="plan" style={{ transform: 'rotate(3deg)' }} />
+      </ul>
+    )
+  }
+  if (layout === 'row') {
+    return (
+      <ul className="flex justify-center gap-4" aria-label="What you can do with gourney">
+        <VerticalCard variant="available" style={{ transform: 'rotate(-2deg)' }} />
+        <VerticalCard variant="plan" style={{ transform: 'rotate(1.5deg) translateY(10px)' }} />
+        <VerticalCard variant="group" style={{ transform: 'rotate(-1deg)' }} />
+      </ul>
+    )
+  }
   if (layout === 'stacked') {
     return (
       <ul className="flex flex-col items-center gap-4" aria-label="What you can do with gourney">
