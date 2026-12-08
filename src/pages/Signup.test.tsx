@@ -25,7 +25,7 @@ function renderSignup() {
     <MemoryRouter initialEntries={['/signup']} future={FUTURE}>
       <Routes>
         <Route path="/signup" element={<Signup />} />
-        <Route path="/welcome" element={<p>WELCOME PAGE</p>} />
+        <Route path="/home" element={<p>HOME PAGE</p>} />
         <Route path="/login" element={<p>LOGIN PAGE</p>} />
       </Routes>
     </MemoryRouter>,
@@ -188,10 +188,10 @@ describe('Sign-up page', () => {
     expect(screen.getByRole('button', { name: 'Sign-up' })).toBeEnabled()
   })
 
-  it('goes straight to /welcome when Supabase email confirmation is off', async () => {
+  it('goes straight to /home when Supabase email confirmation is off', async () => {
     signUp.mockResolvedValue({ data: { user: { identities: [{ id: 'x' }] }, session: { access_token: 't' } }, error: null })
     renderSignup()
     await submit()
-    expect(await screen.findByText('WELCOME PAGE')).toBeInTheDocument()
+    expect(await screen.findByText('HOME PAGE')).toBeInTheDocument()
   })
 })

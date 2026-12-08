@@ -21,7 +21,7 @@ type FieldErrors = { email?: string; password?: string }
 export default function Login() {
   const navigate = useNavigate()
   const location = useLocation()
-  const from = (location.state as { from?: Location } | null)?.from?.pathname ?? '/welcome'
+  const from = (location.state as { from?: Location } | null)?.from?.pathname ?? '/home'
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')

@@ -87,3 +87,17 @@ Source: Figma "Gourney [UI]" (file hpSsvmLQ4HrF7JGPFPUziP).
 | G12 | "Home BG" frames (1440×2048). | Product owner: the background for every page after Log-in / Sign-up / Create profile; it repeats vertically when scrolling. Exported as JPEG (light and dark); the top and bottom edges match (mean difference ≤ 3/255), so the repeat is seamless. Used from the Home step on. |
 | G13 | Heading artwork ("gourney") sat 1.5–2.5px above the "Let's" baseline when placed at Figma's coordinates (Figma and browsers position text differently). | Nudged down; measured from rendered pixels, the baselines now match within 0.5px. |
 
+
+## Home (8 Dec 2026)
+
+| # | Gap | Resolution |
+|---|---|---|
+| H1 | Home shows trips, friends and availability, which don't exist yet. | Product owner: real data + empty states. Real name, avatar and greeting. "Your trips": one card in the trip-card shape with the Figma cover art, "No trips yet." / "Start planning your first one!". Friends: "No friends yet. Add a friend to see when they're free." No sample data is shown. |
+| H2 | "This week" needs availability data. | Real Sunday–Saturday dates of the current week. Every day is drawn as an outlined "not set" bar (the Figma "unknown" pill style); today has a Kiss a Frog outline and "TODAY" in Kiss a Frog (the Figma salmon-at-35% text isn't legible on an empty bar). Each bar has a screen-reader label, e.g. "Tuesday 8 December, today: not set". |
+| H3 | Figma only shows "Morning, Name". | "Morning" 05:00–11:59, "Afternoon" 12:00–17:59, "Evening" otherwise, local time. |
+| H4 | Nav items for unbuilt features (Trips, Available, History, Message, Setting), the bell, Create, Start planning, See all and Add friend. | Each opens a "coming soon" page inside the app shell: "<Page> is coming soon", "We're still building this part of Gourney.", "Back to Home". Message is shown, per the product owner, although messaging is out of scope in the brief. |
+| H5 | Figma's nav item has an active-state layer at 0% opacity (no visible active/hover state). | Active item: #91A673 at 20%; hover: 10%. |
+| H6 | Home is designed at 1440px only. | ≥1280px: Figma layout (left rail, content, pinned 400px right panel). 768–1279px: left rail, the "This week / Friends" panel moves below the trips. <768px: bottom tab bar (Home, Trips, Create, Available, History); Message, Setting and Log out are in the avatar menu. On phones the top bar shows the avatar without the name. |
+| H7 | Log out has no place in the Home design. | Avatar + name in the top bar opens a small menu with "Log out". |
+| H8 | Home BG loops when scrolling (product owner). | Applied to every page in the app shell: repeated vertically, at least 1440px wide, centred. |
+| H9 | The Welcome placeholder. | Removed; signed-in users land on /home. |

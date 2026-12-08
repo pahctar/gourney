@@ -38,7 +38,7 @@ function renderPage() {
     <MemoryRouter initialEntries={['/create-profile']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <Routes>
         <Route path="/create-profile" element={<CreateProfile />} />
-        <Route path="/welcome" element={<p>WELCOME PAGE</p>} />
+        <Route path="/home" element={<p>HOME PAGE</p>} />
       </Routes>
     </MemoryRouter>,
   )
@@ -75,13 +75,13 @@ describe('Create profile page', () => {
     expect(updateProfile).not.toHaveBeenCalled()
   })
 
-  it('saves with no date of birth and no photo (both optional), then goes to /welcome', async () => {
+  it('saves with no date of birth and no photo (both optional), then goes to /home', async () => {
     updateProfile.mockResolvedValue(saved({ display_name: 'Mild' }))
     renderPage()
     const user = userEvent.setup()
     await user.type(screen.getByLabelText('Account name'), '  Mild  ')
     await user.click(screen.getByRole('button', { name: 'Let’s gourney!' }))
-    expect(await screen.findByText('WELCOME PAGE')).toBeInTheDocument()
+    expect(await screen.findByText('HOME PAGE')).toBeInTheDocument()
     expect(updateProfile).toHaveBeenCalledWith('u1', { display_name: 'Mild', date_of_birth: null, avatar_url: null })
     expect(uploadAvatar).not.toHaveBeenCalled()
   })
@@ -97,7 +97,7 @@ describe('Create profile page', () => {
     expect(screen.getByLabelText('Month')).toHaveValue('02')
     expect(screen.getByLabelText('Year')).toHaveValue('2000')
     await user.click(screen.getByRole('button', { name: 'Let’s gourney!' }))
-    expect(await screen.findByText('WELCOME PAGE')).toBeInTheDocument()
+    expect(await screen.findByText('HOME PAGE')).toBeInTheDocument()
     expect(updateProfile).toHaveBeenCalledWith('u1', expect.objectContaining({ date_of_birth: '2000-02-20' }))
   })
 
@@ -132,7 +132,7 @@ describe('Create profile page', () => {
     expect(screen.getByRole('button', { name: 'Change photo' })).toBeInTheDocument()
     await user.type(screen.getByLabelText('Account name'), 'Mild')
     await user.click(screen.getByRole('button', { name: 'Let’s gourney!' }))
-    expect(await screen.findByText('WELCOME PAGE')).toBeInTheDocument()
+    expect(await screen.findByText('HOME PAGE')).toBeInTheDocument()
     expect(updateProfile).toHaveBeenCalledWith('u1', expect.objectContaining({ avatar_url: 'https://x/storage/v1/object/public/avatars/u1/avatar-1.jpg' }))
   })
 

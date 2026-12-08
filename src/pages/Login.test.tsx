@@ -20,7 +20,7 @@ function renderLogin() {
     <MemoryRouter initialEntries={['/login']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <Routes>
         <Route path="/login" element={<Login />} />
-        <Route path="/welcome" element={<p>WELCOME PAGE</p>} />
+        <Route path="/home" element={<p>HOME PAGE</p>} />
       </Routes>
     </MemoryRouter>,
   )
@@ -86,14 +86,14 @@ describe('Login page', () => {
     expect(screen.getByRole('button', { name: 'Log-in' })).toBeEnabled()
   })
 
-  it('shows "Logging in…" while waiting, then goes to /welcome on success', async () => {
+  it('shows "Logging in…" while waiting, then goes to /home on success', async () => {
     let resolve!: (v: unknown) => void
     signInWithPassword.mockReturnValue(new Promise((r) => (resolve = r)))
     renderLogin()
     await fill('mild@example.com', 'password123')
     expect(screen.getByRole('button', { name: 'Logging in…' })).toBeDisabled()
     resolve({ data: { user: {}, session: {} }, error: null })
-    expect(await screen.findByText('WELCOME PAGE')).toBeInTheDocument()
+    expect(await screen.findByText('HOME PAGE')).toBeInTheDocument()
     expect(signInWithPassword).toHaveBeenCalledWith({ email: 'mild@example.com', password: 'password123' })
   })
 

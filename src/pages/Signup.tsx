@@ -143,7 +143,7 @@ export default function Signup() {
 
       if (data.session) {
         // "Confirm email" is off in Supabase: the user is signed in already.
-        navigate('/welcome', { replace: true })
+        navigate('/home', { replace: true })
         return
       }
       setSentTo(email.trim())

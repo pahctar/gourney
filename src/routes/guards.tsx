@@ -28,7 +28,7 @@ export function RequireAuth({ children }: { children: ReactNode }) {
 export function PublicOnly({ children }: { children: ReactNode }) {
   const { initializing, session } = useAuth()
   if (initializing) return <FullPageSpinner />
-  if (session) return <Navigate to="/welcome" replace />
+  if (session) return <Navigate to="/home" replace />
   return <>{children}</>
 }
 
@@ -66,6 +66,6 @@ export function RequireProfile({ children, mode = 'complete' }: { children: Reac
   if (error || !profile) return <ProfileLoadError message={error ?? MSG.profileLoad} onRetry={reload} />
   const complete = isProfileComplete(profile)
   if (mode === 'complete' && !complete) return <Navigate to="/create-profile" replace />
-  if (mode === 'incomplete' && complete) return <Navigate to="/welcome" replace />
+  if (mode === 'incomplete' && complete) return <Navigate to="/home" replace />
   return <>{children}</>
 }

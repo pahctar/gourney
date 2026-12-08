@@ -227,7 +227,7 @@ export default function CreateProfile() {
       if (uploadedPath && oldPath && oldPath !== uploadedPath) void removeAvatar(oldPath)
 
       setProfile(saved)
-      navigate('/welcome', { replace: true })
+      navigate('/home', { replace: true })
     } catch (err) {
       if (uploadedPath) void removeAvatar(uploadedPath)
       setFormError(profileErrorMessage(err) === MSG.profileLoad ? MSG.unknown : profileErrorMessage(err))
