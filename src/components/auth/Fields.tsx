@@ -3,6 +3,8 @@ import keyLight from '../../assets/gourney/icon-key-light.svg'
 import keyDark from '../../assets/gourney/icon-key-dark.svg'
 import eyeLight from '../../assets/gourney/icon-eye-light.svg'
 import eyeDark from '../../assets/gourney/icon-eye-dark.svg'
+import eyeCloseLight from '../../assets/gourney/icon-eye-close-light.svg'
+import eyeCloseDark from '../../assets/gourney/icon-eye-close-dark.svg'
 import { borderClass, inputClass, labelClass } from './styles'
 
 export type IconPair = { light: string; dark: string }
@@ -107,7 +109,8 @@ export const PasswordField = forwardRef<HTMLInputElement, Omit<FieldProps, 'icon
           aria-controls={inputId}
           className="absolute right-[13px] top-1/2 flex size-[35px] -translate-y-1/2 items-center justify-center rounded-[10px] focus:outline-none focus-visible:ring-2 focus-visible:ring-frog"
         >
-          <ThemedIcon icon={{ light: eyeLight, dark: eyeDark }} />
+          {/* Hidden password: open eye (Figma default). Shown password: closed eye (Figma "Eye Close Icon"). */}
+          <ThemedIcon icon={visible ? { light: eyeCloseLight, dark: eyeCloseDark } : { light: eyeLight, dark: eyeDark }} />
         </button>
       </div>
       <FieldMessage id={msgId} error={error} hint={hint} />

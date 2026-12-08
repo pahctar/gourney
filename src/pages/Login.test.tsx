@@ -4,6 +4,8 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { AuthApiError, AuthRetryableFetchError } from '@supabase/supabase-js'
 import { MSG } from '../lib/messages'
+import eyeOpenIcon from '../assets/gourney/icon-eye-light.svg'
+import eyeCloseIcon from '../assets/gourney/icon-eye-close-light.svg'
 
 const signInWithPassword = vi.fn()
 
@@ -102,9 +104,13 @@ describe('Login page', () => {
     const user = userEvent.setup()
     const input = screen.getByLabelText('Password')
     expect(input).toHaveAttribute('type', 'password')
+    const eyeSrc = () => screen.getByRole('button', { name: /password/ }).querySelector('img')?.getAttribute('src') ?? ''
+    expect(eyeSrc()).toBe(eyeOpenIcon)
     await user.click(screen.getByRole('button', { name: 'Show password' }))
     expect(input).toHaveAttribute('type', 'text')
+    expect(eyeSrc()).toBe(eyeCloseIcon)
     await user.click(screen.getByRole('button', { name: 'Hide password' }))
     await waitFor(() => expect(input).toHaveAttribute('type', 'password'))
+    expect(eyeSrc()).toBe(eyeOpenIcon)
   })
 })
