@@ -10,11 +10,13 @@ export type WeekDay = { date: Date; label: string; isToday: boolean }
 
 const LABELS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'] as const
 
-/** The Sunday-to-Saturday week containing `today` (as in the Figma "This week" panel). */
-export function currentWeek(today: Date): WeekDay[] {
-  const start = new Date(today.getFullYear(), today.getMonth(), today.getDate() - today.getDay())
-  return LABELS.map((label, i) => {
-    const date = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i)
-    return { date, label, isToday: i === today.getDay() }
+/**
+ * "This week": seven days starting today, so today is always first (left).
+ * Labels follow the real weekday of each date.
+ */
+export function nextSevenDays(today: Date): WeekDay[] {
+  return Array.from({ length: 7 }, (_, i) => {
+    const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() + i)
+    return { date, label: LABELS[date.getDay()], isToday: i === 0 }
   })
 }

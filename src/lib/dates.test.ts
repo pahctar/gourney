@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { currentWeek, greetingFor } from './dates'
+import { greetingFor, nextSevenDays } from './dates'
 
 const at = (h: number, m = 0) => new Date(2026, 11, 8, h, m)
 
@@ -18,23 +18,29 @@ describe('greeting', () => {
   })
 })
 
-describe('this week', () => {
-  it('runs Sunday to Saturday and marks today', () => {
-    const week = currentWeek(new Date(2026, 11, 8)) // Tuesday 8 Dec 2026
-    expect(week.map((d) => d.label)).toEqual(['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'])
-    expect(week.map((d) => d.date.getDate())).toEqual([6, 7, 8, 9, 10, 11, 12])
-    expect(week.filter((d) => d.isToday).map((d) => d.label)).toEqual(['TUE'])
+describe('this week (seven days from today)', () => {
+  it('starts with today and labels each day with its real weekday', () => {
+    const week = nextSevenDays(new Date(2026, 11, 8, 15, 0)) // Tuesday 8 Dec 2026, afternoon
+    expect(week.map((d) => d.label)).toEqual(['TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN', 'MON'])
+    expect(week.map((d) => d.date.getDate())).toEqual([8, 9, 10, 11, 12, 13, 14])
+    expect(week.map((d) => d.isToday)).toEqual([true, false, false, false, false, false, false])
   })
 
   it('crosses month and year boundaries', () => {
-    const week = currentWeek(new Date(2027, 0, 1)) // Friday 1 Jan 2027
-    expect(week[0].date).toEqual(new Date(2026, 11, 27))
-    expect(week[6].date).toEqual(new Date(2027, 0, 2))
-    expect(week[5].isToday).toBe(true)
+    const week = nextSevenDays(new Date(2026, 11, 29)) // Tuesday 29 Dec 2026
+    expect(week.map((d) => d.date.getDate())).toEqual([29, 30, 31, 1, 2, 3, 4])
+    expect(week[3].date).toEqual(new Date(2027, 0, 1))
+    expect(week[3].label).toBe('FRI')
   })
 
-  it('works when today is Sunday or Saturday', () => {
-    expect(currentWeek(new Date(2026, 11, 6))[0].isToday).toBe(true)
-    expect(currentWeek(new Date(2026, 11, 12))[6].isToday).toBe(true)
+  it('works from a Sunday and a Saturday', () => {
+    expect(nextSevenDays(new Date(2026, 11, 6))[0].label).toBe('SUN')
+    expect(nextSevenDays(new Date(2026, 11, 12)).map((d) => d.label)).toEqual(['SAT', 'SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI'])
+  })
+
+  it('handles daylight-saving changes without skipping or repeating a day', () => {
+    // Europe/US clocks change in late March / early November; dates must stay consecutive.
+    const days = nextSevenDays(new Date(2027, 2, 26)).map((d) => d.date.getDate())
+    expect(days).toEqual([26, 27, 28, 29, 30, 31, 1])
   })
 })

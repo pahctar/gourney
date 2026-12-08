@@ -59,14 +59,15 @@ describe('Home', () => {
     expect(screen.queryByText('Friend A')).not.toBeInTheDocument()
   })
 
-  it('shows this week with today marked and every day not set', () => {
+  it('shows seven days starting with today, every day not set', () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date(2026, 11, 8, 12, 0)) // Tuesday 8 December
     renderAt('/home')
     const week = within(screen.getByRole('region', { name: 'This week' })).getAllByRole('listitem')
     expect(week).toHaveLength(7)
     expect(week.every((li) => li.getAttribute('aria-label')?.endsWith('not set'))).toBe(true)
-    expect(week[2]).toHaveAttribute('aria-label', 'Tuesday 8 December, today: not set')
+    expect(week[0]).toHaveAttribute('aria-label', 'Tuesday 8 December, today: not set')
+    expect(week[1]).toHaveAttribute('aria-label', 'Wednesday 9 December: not set')
   })
 
   it('links every unbuilt feature to a coming-soon page', () => {

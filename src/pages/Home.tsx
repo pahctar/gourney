@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useProfile } from '../lib/profile'
-import { currentWeek, greetingFor } from '../lib/dates'
+import { greetingFor, nextSevenDays } from '../lib/dates'
 import { Themed } from '../components/app/AppLayout'
 import tripCoverLight from '../assets/gourney/raster/trip-cover-light@3x.png'
 import tripCoverDark from '../assets/gourney/raster/trip-cover-dark@3x.png'
@@ -18,9 +18,9 @@ const describe = 'text-nordic/50 dark:text-whiteout/50'
 const bigButton =
   'inline-flex h-14 items-center justify-center rounded-field bg-frog px-6 text-[22px] font-medium text-whiteout transition hover:brightness-[1.04] focus:outline-none focus-visible:ring-2 focus-visible:ring-frog focus-visible:ring-offset-2 dark:text-nordic'
 
-/** "This week": your own Sun–Sat. Availability isn't built yet, so every day is "not set". */
+/** "This week": today first, then the next six days. Availability isn't built yet, so every day is "not set". */
 function ThisWeek({ today }: { today: Date }) {
-  const week = currentWeek(today)
+  const week = nextSevenDays(today)
   return (
     <section aria-labelledby="this-week">
       <div className="flex items-center gap-5 pl-[10px]">
@@ -138,7 +138,7 @@ export default function Home() {
       {/* Figma right "Side Bar": pinned on wide screens, a card below the trips otherwise. */}
       <aside
         aria-label="This week and friends"
-        className="mt-12 w-full max-w-[400px] rounded-[20px] bg-whiteout px-[25px] pb-[25px] pt-[30px] shadow-panel xl:fixed xl:right-5 xl:top-[88px] xl:mt-0 xl:h-[calc(100vh-108px)] xl:overflow-y-auto dark:bg-feather dark:shadow-panel-dark"
+        className="mt-12 w-full max-w-[400px] rounded-[20px] bg-whiteout px-[25px] pb-[25px] pt-[30px] shadow-panel xl:fixed xl:right-3 xl:top-[68px] xl:mt-0 xl:h-[calc(100vh-80px)] xl:overflow-y-auto dark:bg-feather dark:shadow-panel-dark"
       >
         <ThisWeek today={now} />
         <Friends />

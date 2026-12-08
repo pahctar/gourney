@@ -71,10 +71,10 @@ function AccountMenu() {
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="menu"
         aria-expanded={open}
-        className="flex items-center gap-[15px] rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-frog"
+        className="flex items-center gap-2.5 rounded-full py-1 pl-1 pr-1 hover:bg-frog/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-frog sm:pr-3"
       >
-        <UserAvatar size={35} />
-        <span className="hidden max-w-[160px] truncate text-[17px] font-bold text-nordic sm:block dark:text-whiteout">
+        <UserAvatar size={32} />
+        <span className="hidden max-w-[160px] truncate text-[15px] font-bold text-nordic sm:block dark:text-whiteout">
           {profile?.display_name}
         </span>
       </button>
@@ -111,21 +111,24 @@ function AccountMenu() {
   )
 }
 
-/** Figma "Top Bar": 72px, logo left, bell + avatar + name right. */
+/**
+ * Top bar: 56px (Figma 72px, slimmed to the YouTube / GitHub 56px norm at the
+ * product owner's request). Logo left, bell + avatar + name right.
+ */
 function TopBar() {
   return (
-    <header className="fixed inset-x-0 top-0 z-40 flex h-[72px] items-center justify-between bg-whiteout pl-5 pr-4 shadow-[0px_4px_15px_0px_rgba(0,51,68,0.1)] supports-[padding:max(0px)]:pt-[env(safe-area-inset-top)] md:pl-[50px] md:pr-[30px] dark:bg-feather dark:shadow-[0px_4px_15px_0px_rgba(199,224,217,0.05)]">
+    <header className="fixed inset-x-0 top-0 z-40 flex h-14 items-center justify-between bg-whiteout pl-5 pr-4 shadow-[0px_4px_15px_0px_rgba(0,51,68,0.1)] supports-[padding:max(0px)]:pt-[env(safe-area-inset-top)] md:pl-[32px] md:pr-5 dark:bg-feather dark:shadow-[0px_4px_15px_0px_rgba(199,224,217,0.05)]">
       <Link to="/home" aria-label="Gourney home" className="rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-frog">
         {/* "Gourney Logo [Dark]" on light pages, "[Light]" on dark (product owner). */}
-        <Themed light={logoForLight} dark={logoForDark} className="h-[31px] w-10" />
+        <Themed light={logoForLight} dark={logoForDark} className="h-[25px] w-8" />
       </Link>
-      <div className="flex items-center gap-5">
+      <div className="flex items-center gap-3">
         <Link
           to="/notifications"
           aria-label="Notifications"
-          className="rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-frog"
+          className="flex size-10 items-center justify-center rounded-full hover:bg-frog/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-frog"
         >
-          <Themed light={bellLight} dark={bellDark} className="h-[31px] w-[29px]" />
+          <Themed light={bellLight} dark={bellDark} className="h-[22px] w-[20.6px]" />
         </Link>
         <AccountMenu />
       </div>
@@ -133,44 +136,56 @@ function TopBar() {
   )
 }
 
-/** One 74×73 rail item: Figma icon position, 13px bold label, tinted when active. */
+/** Figma icons scaled to the slimmer rail (≈24px, like Material 3 / Discord rails). */
+const RAIL_ICON_SCALE = 0.62
+
+/** One 56×56 rail item: icon, 11px bold label, tinted when active. */
 function RailItem({ item }: { item: NavItem }) {
   return (
     <NavLink
       to={item.to}
       end={item.to === '/home'}
       className={({ isActive }) =>
-        `relative block h-[73px] w-[74px] rounded-[10px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-frog ${
+        `flex h-14 w-14 flex-col items-center justify-center gap-1 rounded-[12px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-frog ${
           isActive ? 'bg-[#91A673]/20' : 'hover:bg-[#91A673]/10'
         }`
       }
     >
-      <Themed light={item.light} dark={item.dark} className="absolute" style={item.icon} />
-      <span className="absolute inset-x-0 top-[52px] text-center text-[13px] font-bold text-nordic dark:text-whiteout">{item.label}</span>
+      <span className="flex h-6 items-center justify-center">
+        <Themed
+          light={item.light}
+          dark={item.dark}
+          style={{ width: item.icon.width * RAIL_ICON_SCALE, height: item.icon.height * RAIL_ICON_SCALE }}
+        />
+      </span>
+      <span className="text-[11px] font-bold leading-none text-nordic dark:text-whiteout">{item.label}</span>
     </NavLink>
   )
 }
 
-/** Figma "Side Bar" (left): 100px rail, 20px corners; Setting pinned to the bottom. */
+/**
+ * Left rail: 72px (Figma 100px, slimmed like Discord / Teams rails at the
+ * product owner's request), 16px corners; Setting pinned to the bottom.
+ */
 function SideRail() {
   return (
     <nav
       aria-label="Main"
-      className="fixed left-5 top-[88px] z-30 hidden h-[calc(100vh-108px)] w-[100px] flex-col items-center overflow-y-auto rounded-[20px] bg-whiteout pb-6 pt-6 shadow-panel md:flex dark:bg-feather dark:shadow-panel-dark"
+      className="fixed left-3 top-[68px] z-30 hidden h-[calc(100vh-80px)] w-[72px] flex-col items-center overflow-y-auto rounded-[16px] bg-whiteout pb-3 pt-4 shadow-panel md:flex dark:bg-feather dark:shadow-panel-dark"
     >
-      <Link to="/trips/new" className="group flex flex-col items-center rounded-[10px] focus:outline-none focus-visible:ring-2 focus-visible:ring-frog">
-        {/* 64px artwork = 56px button + its drop shadow */}
-        <img src={createButton} alt="" aria-hidden width={64} height={64} className="size-16 transition group-hover:brightness-105" />
-        <span className="mt-0 text-[13px] font-bold text-nordic dark:text-whiteout">Create</span>
+      <Link to="/trips/new" className="group flex flex-col items-center rounded-[12px] focus:outline-none focus-visible:ring-2 focus-visible:ring-frog">
+        {/* 50px artwork = 44px button + its drop shadow */}
+        <img src={createButton} alt="" aria-hidden width={50} height={50} className="-mb-1 size-[50px] transition group-hover:brightness-105" />
+        <span className="text-[11px] font-bold text-nordic dark:text-whiteout">Create</span>
       </Link>
-      <div className="mt-[24px] flex flex-col gap-6">
+      <div className="mt-4 flex flex-col gap-2">
         <RailItem item={NAV.home} />
         <RailItem item={NAV.trips} />
         <RailItem item={NAV.available} />
         <RailItem item={NAV.history} />
         <RailItem item={NAV.message} />
       </div>
-      <div className="mt-auto pt-6">
+      <div className="mt-auto pt-4">
         <RailItem item={NAV.setting} />
       </div>
     </nav>
@@ -225,7 +240,7 @@ export function AppLayout({ children }: { children?: ReactNode }) {
     >
       <TopBar />
       <SideRail />
-      <main className="px-4 pb-28 pt-[96px] md:pb-10 md:pl-[161px] md:pr-8 md:pt-[122px]">{children ?? <Outlet />}</main>
+      <main className="px-4 pb-28 pt-20 md:pb-10 md:pl-[124px] md:pr-8 md:pt-[106px]">{children ?? <Outlet />}</main>
       <BottomBar />
     </div>
   )
