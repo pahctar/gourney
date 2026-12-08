@@ -103,7 +103,7 @@ function EmptyTripCard() {
     >
       <Themed light={tripCoverLight} dark={tripCoverDark} className="aspect-[256/160] w-full object-cover" />
       {/* Text block centred vertically in the area below the cover. */}
-      <div className="flex h-[88px] flex-col justify-center px-4">
+      <div className="flex h-[72px] flex-col justify-center px-4">
         <p className="text-[18px] font-bold leading-[22px] text-nordic dark:text-whiteout">No trip yet</p>
         <p className={`mt-1 text-[14px] leading-[17px] ${describe}`}>Start planning your first one!</p>
       </div>
