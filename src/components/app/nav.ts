@@ -18,13 +18,15 @@ export type NavItem = {
   dark: string
   /** Icon box inside the 74×73 rail item (Figma "Component 1" variants). */
   icon: { left: number; top: number; width: number; height: number }
+  /** Optical nudge of the icon in the left rail only, in px (label stays put). */
+  railIconShiftX?: number
 }
 
 export const NAV: Record<'home' | 'trips' | 'available' | 'history' | 'message' | 'setting', NavItem> = {
   home: { to: '/home', label: 'Home', light: homeLight, dark: homeDark, icon: { left: 17, top: 7, width: 40, height: 37 } },
   trips: { to: '/trips', label: 'Trips', light: tripsLight, dark: tripsDark, icon: { left: 19, top: 10, width: 36, height: 33.95 } },
   available: { to: '/available', label: 'Available', light: availableLight, dark: availableDark, icon: { left: 18.5, top: 7, width: 37, height: 37 } },
-  history: { to: '/history', label: 'History', light: historyLight, dark: historyDark, icon: { left: 17, top: 11, width: 35.88, height: 31.5 } },
+  history: { to: '/history', label: 'History', light: historyLight, dark: historyDark, icon: { left: 17, top: 11, width: 35.88, height: 31.5 }, railIconShiftX: -3 },
   message: { to: '/messages', label: 'Message', light: messageLight, dark: messageDark, icon: { left: 18, top: 8, width: 38, height: 36 } },
   setting: { to: '/settings', label: 'Setting', light: settingLight, dark: settingDark, icon: { left: 19, top: 7, width: 35.79, height: 38.75 } },
 }

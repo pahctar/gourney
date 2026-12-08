@@ -155,10 +155,15 @@ function RailItem({ item }: { item: NavItem }) {
         <Themed
           light={item.light}
           dark={item.dark}
-          style={{ width: item.icon.width * RAIL_ICON_SCALE, height: item.icon.height * RAIL_ICON_SCALE }}
+          style={{
+            width: item.icon.width * RAIL_ICON_SCALE,
+            height: item.icon.height * RAIL_ICON_SCALE,
+            transform: item.railIconShiftX ? `translateX(${item.railIconShiftX}px)` : undefined,
+          }}
         />
       </span>
-      <span className="text-[12px] font-bold leading-none text-nordic dark:text-whiteout">{item.label}</span>
+      {/* Labels sit 2px lower than the flex position (product owner); visual only, nothing else moves. */}
+      <span className="relative top-[2px] text-[12px] font-bold leading-none text-nordic dark:text-whiteout">{item.label}</span>
     </NavLink>
   )
 }
@@ -176,7 +181,7 @@ function SideRail() {
       <Link to="/trips/new" className="group flex flex-col items-center rounded-[12px] focus:outline-none focus-visible:ring-2 focus-visible:ring-frog">
         {/* 56px artwork = 49px button + its drop shadow */}
         <img src={createButton} alt="" aria-hidden width={56} height={56} className="-mb-1 size-14 transition group-hover:brightness-105" />
-        <span className="text-[12px] font-bold text-nordic dark:text-whiteout">Create</span>
+        <span className="relative top-[2px] text-[12px] font-bold text-nordic dark:text-whiteout">Create</span>
       </Link>
       <div className="mt-4 flex flex-col gap-2">
         <RailItem item={NAV.home} />
