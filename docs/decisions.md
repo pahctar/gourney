@@ -113,3 +113,19 @@ Source: Figma "Gourney [UI]" (file hpSsvmLQ4HrF7JGPFPUziP).
 | G19 | Product owner: the password eye should change on click, using the "Eye Close Icon" from the Component sheet (node 10:230). | Exported via the REST API. The component is drawn in #2A2725; the pages override the eye to 20% Nordic Noir (light) / 20% Ulthuan (dark), so the closed eye uses the same overrides (`icon-eye-close-light/dark.svg`). Password hidden (default, as in the frames): open eye. Password shown: closed eye. Applies to every password field (Log-in, Sign-up ×2). |
 | H14 | Product owner tweaks to Home. | Trip-card map artwork 1px lower (the map group in `trip-cover-*.svg` wrapped in `translate(0 1)`, PNGs rebuilt) and "No trip yet" 1px higher; "See all" underlined only on hover/keyboard focus; tagline "Ready to gourney?" → "Ready to plan your journey?"; top-bar logo centred over the left rail (both centres at 56px) on screens with the rail. |
 
+
+## Planning (10 Dec 2026)
+
+Figma: Planning [Light] 103:3180, Planning [Dark] 99:2666, Create Trip [Light] 99:2469, Create Trip [Dark] 98:999. The sheet below the header follows the approved mock-up (the frames show only the header).
+
+| ID | Issue | Decision |
+|---|---|---|
+| P1 | The brief asks for an estimated cost per place, a trip total and a per-person cost; the product owner cut cost for now. | No Cost column or totals. `trip_stops.cost` exists (nullable) so the column can come back without a data migration. |
+| P2 | The product owner's message said to drop start time and starting point from Create trip, but the Create Trip frame keeps "Start at / starting point". Asked: keep it as in Figma. | Create trip has Trip name, Destination, Start at, First day, Last day. "Start at" becomes day 1's starting point (the first row's "Start at"); start time is set on the Planning page (default 09:00). |
+| P3 | "Finish planning" has no defined behaviour. Asked: just save and go Home. | Changes already save as they are made; the button returns to Home. No trip status column. |
+| P4 | "Invite" needs a friends list, which doesn't exist yet. | Opens the coming-soon page for now. The database already supports editor/viewer members (owner-only management). |
+| P5 | The ✎ pop-up edits name and cover; the cover type wasn't defined. Asked: upload a photo. | Public `trip-covers` bucket, files under `<trip id>/`, JPG/PNG/WebP up to 5 MB, owners and editors only. The green map card is the default cover. |
+| P6 | Who can rename a trip or change its cover? The brief says editors can change everything except members. | Owners and editors can rename, change the cover, day settings and stops; only the owner manages members or deletes the trip. |
+| P7 | Trip length isn't limited anywhere. | 1–30 days, so the day tabs stay usable. |
+| P8 | Travel modes aren't defined. | car, taxi, motorcycle, MRT/BTS, train, bus, boat, bicycle, walk, plane (stored as `mrt_bts` etc.). |
+| P9 | Other members' profiles were private (own row only), but the header shows travellers. | `trip_travelers(trip)` returns only username, name, avatar and role for members of that trip, so date of birth stays private. |

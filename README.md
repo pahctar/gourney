@@ -28,6 +28,7 @@ npm test                     # unit tests
    - Open **SQL Editor → New query**, paste the whole file, click **Run**. You should see "Success. No rows returned".
    - Or with the Supabase CLI: `supabase link --project-ref <your-ref>` then `supabase db push`.
    - Check: **Table Editor** shows a `profiles` table, **Authentication → Policies** lists two policies on it, and **Storage** shows a public `avatars` bucket.
+   - After the trips migrations (`20261210…`): **Table Editor** also shows `trips`, `trip_members`, `trip_days` and `trip_stops`, and **Storage** shows a public `trip-covers` bucket.
 
 ### Email limits while testing
 

@@ -1,0 +1,58 @@
+<svg width="43" height="43" viewBox="0 0 43 43" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g filter="url(#filter0_d_101_2873)">
+<circle cx="21.5" cy="21.5" r="16.2885" fill="url(#paint0_linear_101_2873)"/>
+<mask id="mask0_101_2873" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="5" y="5" width="33" height="33">
+<circle cx="21.5" cy="21.5" r="16.2885" fill="url(#paint1_linear_101_2873)"/>
+</mask>
+<g mask="url(#mask0_101_2873)">
+<g filter="url(#filter1_di_101_2873)">
+<path d="M21.5005 25.5598C23.8769 25.5598 26.351 25.9848 28.402 26.9814C30.4564 27.9798 32.0927 29.5559 32.7642 31.8498C33.0999 32.9971 32.8012 34.0445 32.0881 34.8722C31.4235 35.6436 30.4307 36.1947 29.3686 36.598C27.2284 37.4106 24.3225 37.7888 21.5005 37.7888C18.6784 37.7888 15.7731 37.4106 13.6329 36.598C12.5708 36.1947 11.5796 35.6431 10.9149 34.8722C10.202 34.0448 9.89891 32.9974 10.2346 31.8498C10.906 29.5557 12.5444 27.9798 14.599 26.9814C16.6499 25.9849 19.124 25.5598 21.5005 25.5598Z" fill="url(#paint2_linear_101_2873)"/>
+<path d="M21.5005 12.1925C24.9862 12.1927 27.8113 14.9298 27.8113 18.3071C27.8113 21.6844 24.9862 24.4215 21.5005 24.4216C18.0146 24.4216 15.1896 21.6845 15.1896 18.3071C15.1897 14.9297 18.0146 12.1926 21.5005 12.1925Z" fill="url(#paint3_linear_101_2873)"/>
+</g>
+</g>
+</g>
+<defs>
+<filter id="filter0_d_101_2873" x="9.5631e-05" y="9.5631e-05" width="42.9998" height="42.9998" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset/>
+<feGaussianBlur stdDeviation="2.55952"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_101_2873"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_101_2873" result="shape"/>
+</filter>
+<filter id="filter1_di_101_2873" x="4.88646" y="12.1925" width="33.2266" height="36.019" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="5.11905"/>
+<feGaussianBlur stdDeviation="2.55952"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.15 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_101_2873"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_101_2873" result="shape"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dx="2.30357" dy="2.30357"/>
+<feGaussianBlur stdDeviation="2.87946"/>
+<feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.964706 0 0 0 0 0.94902 0 0 0 0 0.945098 0 0 0 0.4 0"/>
+<feBlend mode="normal" in2="shape" result="effect2_innerShadow_101_2873"/>
+</filter>
+<linearGradient id="paint0_linear_101_2873" x1="21.5" y1="5.21146" x2="21.5" y2="37.7885" gradientUnits="userSpaceOnUse">
+<stop stop-color="#9488E5"/>
+<stop offset="1" stop-color="#4A5D95"/>
+</linearGradient>
+<linearGradient id="paint1_linear_101_2873" x1="21.5" y1="5.21146" x2="21.5" y2="37.7885" gradientUnits="userSpaceOnUse">
+<stop stop-color="#BEC187"/>
+<stop offset="1" stop-color="#4A6E62"/>
+</linearGradient>
+<linearGradient id="paint2_linear_101_2873" x1="21.4998" y1="12.1925" x2="21.4998" y2="37.7888" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FBFBFB"/>
+<stop offset="1" stop-color="#C7BAD5"/>
+</linearGradient>
+<linearGradient id="paint3_linear_101_2873" x1="21.4998" y1="12.1925" x2="21.4998" y2="37.7888" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FBFBFB"/>
+<stop offset="1" stop-color="#C7BAD5"/>
+</linearGradient>
+</defs>
+</svg>
