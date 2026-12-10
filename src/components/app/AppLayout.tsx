@@ -117,7 +117,7 @@ function AccountMenu() {
  */
 function TopBar() {
   return (
-    <header className="fixed inset-x-0 top-0 z-40 flex h-14 items-center justify-between bg-whiteout pl-5 pr-4 shadow-[0px_4px_15px_0px_rgba(0,51,68,0.1)] supports-[padding:max(0px)]:pt-[env(safe-area-inset-top)] md:pl-[32px] md:pr-5 dark:bg-feather dark:shadow-[0px_4px_15px_0px_rgba(199,224,217,0.05)]">
+    <header className="fixed inset-x-0 top-0 z-40 flex h-14 items-center justify-between bg-whiteout pl-5 pr-4 shadow-[0px_4px_15px_0px_rgba(0,51,68,0.1)] supports-[padding:max(0px)]:pt-[env(safe-area-inset-top)] md:pl-[40px] md:pr-5 dark:bg-feather dark:shadow-[0px_4px_15px_0px_rgba(199,224,217,0.05)]">
       <Link to="/home" aria-label="Gourney home" className="rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-frog">
         {/* "Gourney Logo [Dark]" on light pages, "[Light]" on dark (product owner). */}
         <Themed light={logoForLight} dark={logoForDark} className="h-[25px] w-8" />

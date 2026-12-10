@@ -40,7 +40,7 @@ describe('Home', () => {
     vi.setSystemTime(new Date(2026, 11, 8, 9, 30)) // Tuesday morning
     renderAt('/home')
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Morning, Mild')
-    expect(screen.getByText('Ready to gourney?')).toBeInTheDocument()
+    expect(screen.getByText('Ready to plan your journey?')).toBeInTheDocument()
   })
 
   it('shows Evening after 18:00', () => {
@@ -90,7 +90,7 @@ describe('Home', () => {
     expect(screen.getByRole('heading', { name: 'Adding friends is coming soon' })).toBeInTheDocument()
     expect(screen.getByText('We’re still building this part of Gourney.')).toBeInTheDocument()
     await userEvent.setup().click(screen.getByRole('link', { name: 'Back to Home' }))
-    expect(screen.getByText('Ready to gourney?')).toBeInTheDocument()
+    expect(screen.getByText('Ready to plan your journey?')).toBeInTheDocument()
   })
 
   it('logs out from the avatar menu', async () => {

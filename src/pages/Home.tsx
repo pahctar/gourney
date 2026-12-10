@@ -105,7 +105,7 @@ function EmptyTripCard() {
       <Themed light={tripCoverLight} dark={tripCoverDark} className="aspect-[256/160] w-full object-cover" />
       {/* Text block centred vertically in the area below the cover. */}
       <div className="flex h-[72px] flex-col justify-center px-4">
-        <p className="text-[18px] font-bold leading-[22px] text-nordic dark:text-whiteout">No trip yet</p>
+        <p className="relative -top-px text-[18px] font-bold leading-[22px] text-nordic dark:text-whiteout">No trip yet</p>
         <p className={`mt-1 text-[14px] leading-[17px] ${describe}`}>Start planning your first one!</p>
       </div>
     </Link>
@@ -124,7 +124,7 @@ export default function Home() {
           {profile?.display_name}
         </span>
       </h1>
-      <p className={`mt-2 pl-0.5 font-display text-[clamp(16px,0.5vw+12px,20px)] font-bold ${describe}`}>Ready to gourney?</p>
+      <p className={`mt-2 pl-0.5 font-display text-[clamp(16px,0.5vw+12px,20px)] font-bold ${describe}`}>Ready to plan your journey?</p>
 
       <h2 className={`${sectionTitle} ${sectionGap}`}>Create a trip</h2>
       <Link to="/trips/new" className={`${bigButton} mt-3`}>
@@ -135,7 +135,7 @@ export default function Home() {
         <h2 className={sectionTitle}>Your trips</h2>
         <Link
           to="/trips"
-          className={`rounded font-display text-[15px] font-bold underline ${describe} focus:outline-none focus-visible:ring-2 focus-visible:ring-frog`}
+          className={`rounded font-display text-[15px] font-bold no-underline hover:underline focus-visible:underline ${describe} focus:outline-none focus-visible:ring-2 focus-visible:ring-frog`}
         >
           See all
         </Link>
