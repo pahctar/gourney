@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
@@ -10,6 +10,12 @@ const profile: Profile = { id: 'u1', username: 'mild', display_name: 'Mild', dat
 vi.mock('../lib/auth', () => ({ useAuth: () => ({ signOut, user: { id: 'u1' } }) }))
 vi.mock('../lib/profile', () => ({
   useProfile: () => ({ profile, loading: false, error: null, reload: vi.fn(), setProfile: vi.fn() }),
+}))
+
+const listMyTrips = vi.fn()
+vi.mock('../lib/trips', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../lib/trips')>()),
+  listMyTrips: () => listMyTrips(),
 }))
 
 const { AppLayout } = await import('../components/app/AppLayout')
@@ -32,6 +38,7 @@ function renderAt(path: string) {
   )
 }
 
+beforeEach(() => listMyTrips.mockResolvedValue([]))
 afterEach(() => vi.useRealTimers())
 
 describe('Home', () => {
@@ -50,14 +57,26 @@ describe('Home', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Evening, Mild')
   })
 
-  it('shows empty states instead of sample trips and friends', () => {
+  it('shows empty states instead of sample trips and friends', async () => {
     renderAt('/home')
-    expect(screen.getByText('No trip yet')).toBeInTheDocument()
+    expect(await screen.findByText('No trip yet')).toBeInTheDocument()
     expect(screen.getByText('Start planning your first one!')).toBeInTheDocument()
     expect(screen.getByText('No friends yet')).toBeInTheDocument()
     expect(screen.getByText('Add a friend to see when they’re free')).toBeInTheDocument()
     expect(screen.queryByText('Let’s go UK')).not.toBeInTheDocument()
     expect(screen.queryByText('Friend A')).not.toBeInTheDocument()
+  })
+
+  it('lists the user\'s trips with dates and other travellers', async () => {
+    listMyTrips.mockResolvedValue([
+      { id: 't1', owner_id: 'u1', name: 'Bang Kachao trip', destination: 'Samut Prakarn, Thailand', start_date: '2025-12-23', end_date: '2025-12-24', cover_url: null, travelers: 2 },
+    ])
+    renderAt('/home')
+    const card = await screen.findByRole('link', { name: /Bang Kachao trip/ })
+    expect(card).toHaveAttribute('href', '/trips/t1')
+    expect(within(card).getByText('December 23-24, 2025')).toBeInTheDocument()
+    expect(within(card).getByLabelText('2 travelers')).toHaveTextContent('+1')
+    expect(screen.queryByText('No trip yet')).not.toBeInTheDocument()
   })
 
   it('shows seven days starting with today, every day not set', () => {

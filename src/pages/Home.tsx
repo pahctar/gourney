@@ -1,7 +1,11 @@
+import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useProfile } from '../lib/profile'
 import { greetingFor, nextSevenDays } from '../lib/dates'
 import { Themed } from '../components/app/AppLayout'
+import { listMyTrips, tripErrorMessage, type TripCardData } from '../lib/trips'
+import { formatTripDates } from '../lib/tripDates'
+import { MSG } from '../lib/messages'
 import tripCoverLight from '../assets/gourney/raster/trip-cover-light@3x.png'
 import tripCoverDark from '../assets/gourney/raster/trip-cover-dark@3x.png'
 import baselineLight from '../assets/gourney/week-baseline-light.svg'
@@ -98,10 +102,7 @@ function Friends() {
 /** No trips yet: a card in the trip-card shape with the Figma cover artwork. */
 function EmptyTripCard() {
   return (
-    <Link
-      to="/trips/new"
-      className="block w-full max-w-[220px] overflow-hidden rounded-[16px] bg-whiteout shadow-panel transition hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-frog dark:bg-feather dark:shadow-panel-dark"
-    >
+    <Link to="/trips/new" className={cardClass}>
       <Themed light={tripCoverLight} dark={tripCoverDark} className="aspect-[256/160] w-full object-cover" />
       {/* Text block centred vertically in the area below the cover. */}
       <div className="flex h-[72px] flex-col justify-center px-4">
@@ -109,6 +110,79 @@ function EmptyTripCard() {
         <p className={`mt-1 text-[14px] leading-[17px] ${describe}`}>Start planning your first one!</p>
       </div>
     </Link>
+  )
+}
+
+const cardClass =
+  'block w-full max-w-[220px] overflow-hidden rounded-[16px] bg-whiteout shadow-panel transition hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-frog dark:bg-feather dark:shadow-panel-dark'
+
+/** One trip (Figma "Trip Card"): cover, dates, name and a "+N" bubble for the other travellers. */
+function TripCard({ trip }: { trip: TripCardData }) {
+  const others = trip.travelers - 1
+  return (
+    <Link to={`/trips/${trip.id}`} className={cardClass}>
+      {trip.cover_url ? (
+        <img src={trip.cover_url} alt="" className="aspect-[256/160] w-full object-cover" />
+      ) : (
+        <Themed light={tripCoverLight} dark={tripCoverDark} className="aspect-[256/160] w-full object-cover" />
+      )}
+      <div className="flex h-[72px] flex-col justify-center px-4">
+        <p className={`truncate text-[13px] font-medium leading-[16px] ${describe}`}>{formatTripDates(trip.start_date, trip.end_date)}</p>
+        <div className="mt-1 flex items-center gap-2">
+          <p className="min-w-0 flex-1 truncate text-[18px] font-bold leading-[22px] text-nordic dark:text-whiteout">{trip.name}</p>
+          {others > 0 && (
+            <span
+              aria-label={`${trip.travelers} travelers`}
+              className="flex size-[21px] shrink-0 items-center justify-center rounded-full bg-darkside text-[11px] font-medium text-ulthuan dark:bg-ulthuan dark:text-darkside"
+            >
+              +{others}
+            </span>
+          )}
+        </div>
+      </div>
+    </Link>
+  )
+}
+
+/** "Your trips": real trips, or the empty card when there are none. */
+function YourTrips() {
+  const [trips, setTrips] = useState<TripCardData[] | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  const load = useCallback(async () => {
+    setError(null)
+    try {
+      setTrips(await listMyTrips())
+    } catch (err) {
+      setError(tripErrorMessage(err))
+      setTrips([])
+    }
+  }, [])
+
+  useEffect(() => {
+    void load()
+  }, [load])
+
+  if (trips === null) {
+    return <div aria-label="Loading your trips" className={`${cardClass} h-[209px] animate-pulse`} />
+  }
+  if (error) {
+    return (
+      <p className={`text-[14px] ${describe}`}>
+        Couldn’t load your trips. {error}{' '}
+        <button type="button" onClick={() => void load()} className="font-bold underline">
+          {MSG.tryAgain}
+        </button>
+      </p>
+    )
+  }
+  if (trips.length === 0) return <EmptyTripCard />
+  return (
+    <>
+      {trips.map((t) => (
+        <TripCard key={t.id} trip={t} />
+      ))}
+    </>
   )
 }
 
@@ -141,7 +215,7 @@ export default function Home() {
         </Link>
       </div>
       <div className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(180px,220px))] gap-5">
-        <EmptyTripCard />
+        <YourTrips />
       </div>
 
       {/* Figma right "Side Bar": pinned on the right from 900px (300px wide, 360px from 1280px); hidden when the window is too narrow to fit it (product owner). */}

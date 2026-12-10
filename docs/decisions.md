@@ -129,3 +129,8 @@ Figma: Planning [Light] 103:3180, Planning [Dark] 99:2666, Create Trip [Light] 9
 | P7 | Trip length isn't limited anywhere. | 1–30 days, so the day tabs stay usable. |
 | P8 | Travel modes aren't defined. | car, taxi, motorcycle, MRT/BTS, train, bus, boat, bicycle, walk, plane (stored as `mrt_bts` etc.). |
 | P9 | Other members' profiles were private (own row only), but the header shows travellers. | `trip_travelers(trip)` returns only username, name, avatar and role for members of that trip, so date of birth stays private. |
+| P10 | "Finish planning" sits at x=1044 in the frame, not against the right edge. | Right-aligned in the header so it stays put at every window width; below about 900px it moves under the trip details. It sits outside the title row, so the location/date row stays 8px under the title as in the frame. |
+| P11 | The frame's sample day tab reads "Day 1 - 23 Wed" for December 2025, but 23 Dec 2025 is a Tuesday. | Weekdays are worked out from the real date. |
+| P12 | Destination and "Start at" show a ▾, so they suggest places. | Suggestions come from Photon (OpenStreetMap; free, no key). Only the typed text is sent. If search fails or is slow, the typed text is used as-is. |
+| P13 | The Create Trip frame shows Home behind the pop-up. | `/trips/new` shows Home with the pop-up on top; ✕, Escape or a click on the blurred area returns to Home. The top bar stays sharp, as in the frame. |
+| P14 | Cover photo shape. | Cropped to the header cover's shape (185:120) and saved as a JPEG up to 1200px wide, without photo metadata. |

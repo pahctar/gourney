@@ -56,6 +56,10 @@ const FILTERED = [
   'nav-create.svg',
   'trip-cover-light.svg',
   'trip-cover-dark.svg',
+  'plan-trip-cover-header-light.svg', // Planning header cover (default, no photo)
+  'plan-trip-cover-header-dark.svg',
+  'plan-traveler-avatar-light.svg', // Planning header traveller avatar (no photo)
+  'plan-traveler-avatar-dark.svg',
 ]
 
 // Auth background layers: centre offset from the 1440×1024 frame centre (720, 512).

@@ -34,11 +34,11 @@ export const NAV: Record<'home' | 'trips' | 'available' | 'history' | 'message' 
 /** Pages that exist only as "coming soon" for now, with the name shown in the heading. */
 export const COMING_SOON: { path: string; name: string }[] = [
   { path: '/trips', name: 'Trips' },
-  { path: '/trips/new', name: 'Trip planning' },
   { path: '/available', name: 'Available' },
   { path: '/history', name: 'History' },
   { path: '/messages', name: 'Message' },
   { path: '/settings', name: 'Setting' },
   { path: '/notifications', name: 'Notifications' },
   { path: '/friends/add', name: 'Adding friends' },
+  { path: '/invite', name: 'Inviting friends' },
 ]

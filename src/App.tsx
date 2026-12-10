@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useNavigate } from 'react-router-dom'
 import { AuthProvider } from './lib/auth'
 import { ProfileProvider } from './lib/profile'
 import { PublicOnly, RequireAuth, RequireProfile } from './routes/guards'
@@ -9,6 +9,8 @@ import Signup from './pages/Signup'
 import CreateProfile from './pages/CreateProfile'
 import Home from './pages/Home'
 import ComingSoon from './pages/ComingSoon'
+import Planning from './pages/Planning'
+import { CreateTripDialog } from './components/trips/CreateTripDialog'
 
 /** Signed-in area: session required, profile loaded once for all pages inside. */
 function SignedIn() {
@@ -18,6 +20,17 @@ function SignedIn() {
         <Outlet />
       </ProfileProvider>
     </RequireAuth>
+  )
+}
+
+/** "Start planning" / Create: the Create trip pop-up over Home (Figma "Create Trip"). */
+function NewTrip() {
+  const navigate = useNavigate()
+  return (
+    <>
+      <Home />
+      <CreateTripDialog onClose={() => navigate('/home', { replace: true })} />
+    </>
   )
 }
 
@@ -40,6 +53,8 @@ export function AppRoutes() {
         <Route path="/create-profile" element={<RequireProfile mode="incomplete"><CreateProfile /></RequireProfile>} />
         <Route element={<AppShell />}>
           <Route path="/home" element={<Home />} />
+          <Route path="/trips/new" element={<NewTrip />} />
+          <Route path="/trips/:tripId" element={<Planning />} />
           {COMING_SOON.map(({ path, name }) => (
             <Route key={path} path={path} element={<ComingSoon name={name} />} />
           ))}
