@@ -91,9 +91,9 @@ export function Modal({
           onClick={onClose}
           disabled={busy}
           aria-label="Close"
-          className="absolute right-[15px] top-[15px] flex size-[38px] items-center justify-center rounded-full hover:bg-frog/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-frog disabled:opacity-50"
+          className="absolute right-[18px] top-[18px] flex size-8 items-center justify-center rounded-full hover:bg-frog/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-frog disabled:opacity-50"
         >
-          <Themed light={closeLight} dark={closeDark} className="size-6" />
+          <Themed light={closeLight} dark={closeDark} className="size-4" />
         </button>
         <h2 id={titleId} className="-ml-[5px] pr-3 font-display text-[clamp(32px,8vw,40px)] font-bold leading-[1.115] text-nordic dark:text-whiteout">
           {title}

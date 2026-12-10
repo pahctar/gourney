@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import { checkTripRange, dayLabel, formatTripDates, maskTripDate, parseTripDate, tripLength } from './tripDates'
+import {
+  addDaysIso,
+  checkTripRange,
+  dayLabel,
+  formatTripDates,
+  isoToTripText,
+  maskTripDate,
+  monthWeeks,
+  parseTripDate,
+  todayIso,
+  tripLength,
+} from './tripDates'
 
 describe('maskTripDate', () => {
   it('adds slashes while typing digits', () => {
@@ -56,5 +67,20 @@ describe('dayLabel', () => {
     expect(dayLabel('2025-12-23', 1)).toBe('Day 1 - 23 Tue')
     expect(dayLabel('2025-12-23', 2)).toBe('Day 2 - 24 Wed')
     expect(dayLabel('2025-12-31', 2)).toBe('Day 2 - 1 Thu')
+  })
+})
+
+describe('calendar helpers', () => {
+  it('lays out December 2025 starting on Monday the 1st', () => {
+    const weeks = monthWeeks(2025, 11)
+    expect(weeks[0]).toEqual([null, '2025-12-01', '2025-12-02', '2025-12-03', '2025-12-04', '2025-12-05', '2025-12-06'])
+    expect(weeks[weeks.length - 1]).toEqual(['2025-12-28', '2025-12-29', '2025-12-30', '2025-12-31', null, null, null])
+  })
+
+  it('converts and adds days', () => {
+    expect(isoToTripText('2026-01-05')).toBe('05/01/26')
+    expect(addDaysIso('2025-12-23', 29)).toBe('2026-01-21')
+    expect(addDaysIso('2028-02-28', 1)).toBe('2028-02-29')
+    expect(todayIso(new Date(2026, 11, 10, 23, 30))).toBe('2026-12-10')
   })
 })

@@ -1,11 +1,15 @@
-import { useState, type FormEvent } from 'react'
+import { useMemo, useRef, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Modal } from '../app/Modal'
 import { TextField } from '../auth/Fields'
 import { FormError } from '../auth/Buttons'
 import { PlaceField, TripDateField } from './TripFields'
+import { StartPlaceField, type StartPlace } from './StartPlacePicker'
+import { useAuth } from '../../lib/auth'
+import type { LatLon } from '../../lib/places'
+import { loadRecentPlaces, saveRecentPlace } from '../../lib/recentPlaces'
 import { createTrip, tripErrorMessage } from '../../lib/trips'
-import { checkTripRange, parseTripDate } from '../../lib/tripDates'
+import { addDaysIso, checkTripRange, MAX_TRIP_DAYS, parseTripDate } from '../../lib/tripDates'
 import { TRIP_MSG } from '../../lib/tripMessages'
 import pencilLight from '../../assets/gourney/plan-field-pencil-light.svg'
 import pencilDark from '../../assets/gourney/plan-field-pencil-dark.svg'
@@ -24,9 +28,22 @@ export function CreateTripDialog({ onClose }: { onClose: () => void }) {
   const navigate = useNavigate()
   const [name, setName] = useState('')
   const [destination, setDestination] = useState('')
-  const [startPlace, setStartPlace] = useState('')
+  const [destinationPoint, setDestinationPoint] = useState<LatLon | null>(null)
+  const [start, setStart] = useState<StartPlace | null>(null)
   const [first, setFirst] = useState('')
   const [last, setLast] = useState('')
+  const lastRef = useRef<HTMLInputElement>(null)
+  const { user } = useAuth()
+  const recents = useMemo(() => loadRecentPlaces(user?.id), [user?.id])
+
+  const firstIso = (() => {
+    const r = parseTripDate(first)
+    return r.ok ? r.value : null
+  })()
+  const lastIso = (() => {
+    const r = parseTripDate(last)
+    return r.ok ? r.value : null
+  })()
   const [errors, setErrors] = useState<Errors>({})
   const [formError, setFormError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -51,7 +68,17 @@ export function CreateTripDialog({ onClose }: { onClose: () => void }) {
 
     setBusy(true)
     try {
-      const id = await createTrip({ name, destination, startPlace, startDate: f.value, endDate: l.value })
+      const startPoint = start && start.lat !== null && start.lon !== null ? { lat: start.lat, lon: start.lon } : null
+      const id = await createTrip({
+        name,
+        destination,
+        startPlace: start?.label ?? '',
+        startDate: f.value,
+        endDate: l.value,
+        destinationPoint,
+        startPoint,
+      })
+      if (start) saveRecentPlace(user?.id, { ...start })
       navigate(`/trips/${id}`, { replace: true })
     } catch (err) {
       setFormError(tripErrorMessage(err))
@@ -80,15 +107,52 @@ export function CreateTripDialog({ onClose }: { onClose: () => void }) {
             placeholder="city/area"
             kind="area"
             value={destination}
-            onChange={setDestination}
+            onChange={(text, place) => {
+              setDestination(text)
+              setDestinationPoint(place ? { lat: place.lat, lon: place.lon } : null)
+            }}
             error={errors.destination}
             disabled={busy}
+            listClassName="left-0 w-[calc(200%+10px)]"
           />
-          <PlaceField label="Start at" placeholder="starting point" kind="any" value={startPlace} onChange={setStartPlace} disabled={busy} />
+          <StartPlaceField
+            label="Start at"
+            placeholder="starting point"
+            value={start}
+            onChange={setStart}
+            near={destinationPoint}
+            recents={recents}
+            disabled={busy}
+          />
         </div>
         <div className="mt-[13px] grid grid-cols-2 items-start gap-[10px]">
-          <TripDateField label="First day" value={first} onChange={setFirst} error={errors.first} disabled={busy} />
-          <TripDateField label="Last day" value={last} onChange={setLast} error={errors.last} disabled={busy} />
+          <TripDateField
+            label="First day"
+            value={first}
+            onChange={setFirst}
+            onPick={(iso) => {
+              // Keep the last day only if it still fits; then pick it next.
+              if (lastIso && (lastIso < iso || lastIso > addDaysIso(iso, MAX_TRIP_DAYS - 1))) setLast('')
+              lastRef.current?.focus()
+            }}
+            rangeStart={firstIso}
+            rangeEnd={lastIso}
+            error={errors.first}
+            disabled={busy}
+          />
+          <TripDateField
+            label="Last day"
+            value={last}
+            onChange={setLast}
+            inputRef={lastRef}
+            align="right"
+            rangeStart={firstIso}
+            rangeEnd={lastIso}
+            min={firstIso}
+            max={firstIso ? addDaysIso(firstIso, MAX_TRIP_DAYS - 1) : null}
+            error={errors.last}
+            disabled={busy}
+          />
         </div>
         {formError && (
           <div className="mt-4">

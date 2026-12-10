@@ -1,66 +1,150 @@
-// Place search for Destination and "Start at" (Create trip).
-// Uses Photon (OpenStreetMap data, free, no API key). Only the text typed in
-// the field is sent. Search is a convenience: if it fails or is slow, the
-// user's own text is used as-is.
+// Map and place-search provider for Create trip (Destination, Start at).
+//
+// Everything that talks to a map service lives in this one file, so the
+// provider can be swapped (e.g. MapTiler or Stadia Maps before launch) without
+// touching the pages. Today:
+//   - search and reverse lookup: Photon (photon.komoot.io), OpenStreetMap data
+//   - map tiles: tile.openstreetmap.org (light use only; see docs/decisions.md)
+// Only the text typed in a field, or a map position, is sent. Search is a
+// convenience: if it fails or is slow, the user's own text is used as-is.
 
-const PHOTON = 'https://photon.komoot.io/api/'
+const PHOTON = 'https://photon.komoot.io'
 const SEARCH_TIMEOUT_MS = 8000
 
-export type PlaceSuggestion = { id: string; label: string; detail: string }
+export type LatLon = { lat: number; lon: number }
 
-type PhotonFeature = {
-  properties: {
-    osm_id?: number
-    osm_type?: string
-    name?: string
-    city?: string
-    district?: string
-    county?: string
-    state?: string
-    country?: string
-    type?: string
-  }
+export type PlaceSuggestion = LatLon & {
+  id: string
+  /** Text saved in the field ("Samut Prakan, Thailand" / "Yaek Kor Por Aor"). */
+  label: string
+  /** Place name only, for the bold first line. */
+  name: string
+  /** Area, province, country: the grey second line. */
+  detail: string
 }
 
 /** Destination: cities and areas. Start at: any place. */
 export type PlaceKind = 'area' | 'any'
 
+export const MAP_TILES = {
+  url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>',
+  maxZoom: 19,
+}
+
+/** Bangkok: where the map opens when we know nothing better. */
+export const DEFAULT_CENTER: LatLon = { lat: 13.7563, lon: 100.5018 }
+
+type PhotonFeature = {
+  geometry?: { coordinates?: [number, number] }
+  properties: {
+    osm_id?: number
+    osm_type?: string
+    name?: string
+    street?: string
+    housenumber?: string
+    district?: string
+    city?: string
+    county?: string
+    state?: string
+    country?: string
+  }
+}
+
 const AREA_LAYERS = ['city', 'district', 'locality', 'county', 'state', 'country']
 
-export async function searchPlaces(query: string, kind: PlaceKind, signal?: AbortSignal): Promise<PlaceSuggestion[]> {
-  const q = query.trim()
-  if (q.length < 2) return []
-  const params = new URLSearchParams({ q, limit: '6', lang: 'en' })
-  if (kind === 'area') AREA_LAYERS.forEach((l) => params.append('layer', l))
+function unique(parts: (string | undefined)[]): string[] {
+  return parts.filter((x, i, arr): x is string => Boolean(x) && arr.indexOf(x) === i)
+}
 
+function toSuggestion(f: PhotonFeature, kind: PlaceKind, index: number): PlaceSuggestion | null {
+  const p = f.properties
+  const coords = f.geometry?.coordinates
+  if (!coords) return null
+  const street = p.street ? [p.housenumber, p.street].filter(Boolean).join(' ') : undefined
+  const name = p.name ?? street
+  if (!name) return null
+  const label = kind === 'area' ? unique([name, p.country]).join(', ') : name
+  const detail = unique([
+    kind === 'area' ? undefined : p.name ? street : undefined,
+    kind === 'area' ? undefined : p.district,
+    p.city,
+    p.county,
+    p.state,
+    p.country,
+  ])
+    .filter((x) => x !== name)
+    .join(', ')
+  return { id: `${p.osm_type ?? ''}${p.osm_id ?? index}`, label, name, detail, lat: coords[1], lon: coords[0] }
+}
+
+async function photon(path: string, params: URLSearchParams, signal?: AbortSignal): Promise<PhotonFeature[]> {
   const controller = new AbortController()
   const onAbort = () => controller.abort()
   signal?.addEventListener('abort', onAbort)
   const timer = setTimeout(() => controller.abort(), SEARCH_TIMEOUT_MS)
   try {
-    const res = await fetch(`${PHOTON}?${params}`, { signal: controller.signal })
+    const res = await fetch(`${PHOTON}${path}?${params}`, { signal: controller.signal })
     if (!res.ok) return []
     const json = (await res.json()) as { features?: PhotonFeature[] }
-    const seen = new Set<string>()
-    const out: PlaceSuggestion[] = []
-    for (const f of json.features ?? []) {
-      const p = f.properties
-      if (!p.name) continue
-      const parts = [p.name, kind === 'area' ? undefined : p.city ?? p.district, p.state, p.country].filter(
-        (x, i, arr): x is string => Boolean(x) && arr.indexOf(x) === i,
-      )
-      const label = kind === 'area' ? [p.name, p.country].filter(Boolean).join(', ') : p.name
-      const detail = parts.slice(1).join(', ')
-      const key = `${label}|${detail}`
-      if (seen.has(key)) continue
-      seen.add(key)
-      out.push({ id: `${p.osm_type ?? ''}${p.osm_id ?? out.length}`, label, detail })
-    }
-    return out
+    return json.features ?? []
   } catch {
     return []
   } finally {
     clearTimeout(timer)
     signal?.removeEventListener('abort', onAbort)
   }
+}
+
+/** Up to `limit` places matching `query`; nearer ones first when `near` is given. */
+export async function searchPlaces(
+  query: string,
+  kind: PlaceKind,
+  options: { signal?: AbortSignal; near?: LatLon | null; limit?: number } = {},
+): Promise<PlaceSuggestion[]> {
+  const q = query.trim()
+  if (q.length < 2) return []
+  const params = new URLSearchParams({ q, limit: String(options.limit ?? 8), lang: 'en' })
+  if (kind === 'area') AREA_LAYERS.forEach((l) => params.append('layer', l))
+  if (options.near) {
+    params.set('lat', options.near.lat.toFixed(5))
+    params.set('lon', options.near.lon.toFixed(5))
+  }
+  const features = await photon('/api/', params, options.signal)
+  const seen = new Set<string>()
+  const out: PlaceSuggestion[] = []
+  features.forEach((f, i) => {
+    const s = toSuggestion(f, kind, i)
+    if (!s) return
+    const key = `${s.label}|${s.detail}`
+    if (seen.has(key)) return
+    seen.add(key)
+    out.push(s)
+  })
+  return out
+}
+
+/** The nearest named place to a map position, or null if none / offline. */
+export async function reverseGeocode(at: LatLon, signal?: AbortSignal): Promise<PlaceSuggestion | null> {
+  const params = new URLSearchParams({ lat: at.lat.toFixed(6), lon: at.lon.toFixed(6), lang: 'en', limit: '1' })
+  const [first] = await photon('/reverse', params, signal)
+  const s = first ? toSuggestion(first, 'any', 0) : null
+  // Keep the pin where the user put it, not where the place's centre is.
+  return s ? { ...s, lat: at.lat, lon: at.lon } : null
+}
+
+/** Straight-line distance in km. */
+export function distanceKm(a: LatLon, b: LatLon): number {
+  const rad = Math.PI / 180
+  const dLat = (b.lat - a.lat) * rad
+  const dLon = (b.lon - a.lon) * rad
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLon / 2) ** 2
+  return 2 * 6371 * Math.asin(Math.sqrt(h))
+}
+
+/** "350 m", "2.4 km", "38 km". */
+export function formatDistance(km: number): string {
+  if (km < 1) return `${Math.max(10, Math.round((km * 1000) / 10) * 10)} m`
+  if (km < 10) return `${km.toFixed(1)} km`
+  return `${Math.round(km)} km`
 }

@@ -29,6 +29,7 @@ npm test                     # unit tests
    - Or with the Supabase CLI: `supabase link --project-ref <your-ref>` then `supabase db push`.
    - Check: **Table Editor** shows a `profiles` table, **Authentication → Policies** lists two policies on it, and **Storage** shows a public `avatars` bucket.
    - After the trips migrations (`20261210…`): **Table Editor** also shows `trips`, `trip_members`, `trip_days` and `trip_stops`, and **Storage** shows a public `trip-covers` bucket.
+   - After `20261210000003_trip_coordinates.sql`: `trips` has `destination_lat` / `destination_lon` columns and `trip_days` has `start_lat` / `start_lon`.
 
 ### Email limits while testing
 

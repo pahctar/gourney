@@ -2,6 +2,7 @@ import { supabase } from './supabase'
 import { withTimeout } from './timeout'
 import { isAcceptableAvatar } from './avatar'
 import { authLikeMessage } from './tripErrors'
+import type { LatLon } from './places'
 
 export type TripRole = 'owner' | 'editor' | 'viewer'
 
@@ -47,6 +48,9 @@ export type NewTrip = {
   startPlace: string
   startDate: string
   endDate: string
+  /** Map positions, when the place was picked from search or the map. */
+  destinationPoint?: LatLon | null
+  startPoint?: LatLon | null
 }
 
 /** Creates the trip (owner + one day per date) and returns its id. */
@@ -58,6 +62,10 @@ export async function createTrip(input: NewTrip): Promise<string> {
       start_place: input.startPlace.trim() || null,
       start_date: input.startDate,
       end_date: input.endDate,
+      // Only sent when known, so the call also works before the
+      // 20261210000003 migration has been run.
+      ...(input.destinationPoint && { destination_lat: input.destinationPoint.lat, destination_lon: input.destinationPoint.lon }),
+      ...(input.startPoint && input.startPlace.trim() && { start_lat: input.startPoint.lat, start_lon: input.startPoint.lon }),
     }),
   )
   if (error) throw error

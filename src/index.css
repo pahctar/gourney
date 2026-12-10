@@ -45,3 +45,45 @@
     }
   }
 }
+
+/* "Choose on map" (Leaflet + OpenStreetMap tiles). Double class beats
+   Leaflet's own .leaflet-container rules. */
+.gourney-map.leaflet-container {
+  background: #e9eee8;
+  font-family: inherit;
+}
+/* Keep the credit clear of the bottom card, which overlaps the map by 20px. */
+.gourney-map .leaflet-bottom {
+  bottom: 20px;
+}
+.gourney-map.leaflet-container .leaflet-control-attribution {
+  font-size: 10px;
+  background: rgb(251 251 251 / 0.8);
+}
+.gourney-map .leaflet-top {
+  top: max(0px, env(safe-area-inset-top));
+}
+@media (prefers-color-scheme: dark) {
+  .gourney-map.leaflet-container {
+    background: #102329;
+  }
+  /* OpenStreetMap has no dark tiles: invert them into a dark, low-glare map. */
+  .gourney-map .leaflet-tile-pane {
+    filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.85) saturate(0.6);
+  }
+  .gourney-map.leaflet-container .leaflet-control-attribution {
+    background: rgb(16 35 41 / 0.8);
+    color: rgb(251 251 251 / 0.6);
+  }
+  .gourney-map.leaflet-container .leaflet-control-attribution a {
+    color: #bec187;
+  }
+  .gourney-map.leaflet-container .leaflet-bar a {
+    background: #102329;
+    color: #fbfbfb;
+    border-bottom-color: rgb(199 224 217 / 0.15);
+  }
+  .gourney-map.leaflet-container .leaflet-bar {
+    border-color: rgb(199 224 217 / 0.2);
+  }
+}

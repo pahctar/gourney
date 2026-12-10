@@ -13,8 +13,28 @@ vi.mock('../lib/trips', async (importOriginal) => ({
   fetchTripDetails: (...a: unknown[]) => fetchTripDetails(...a),
   updateTrip: (...a: unknown[]) => updateTrip(...a),
 }))
-// Place search is a convenience; keep tests offline.
-vi.mock('../lib/places', () => ({ searchPlaces: vi.fn().mockResolvedValue([]) }))
+// Place search and the map are conveniences; keep tests offline.
+const searchPlaces = vi.fn()
+vi.mock('../lib/places', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../lib/places')>()),
+  searchPlaces: (...a: unknown[]) => searchPlaces(...a),
+  reverseGeocode: vi.fn().mockResolvedValue(null),
+}))
+vi.mock('../lib/auth', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../lib/auth')>()),
+  useAuth: () => ({ user: { id: 'u1' } }),
+}))
+// Leaflet needs a real browser; stand in for the map view.
+vi.mock('../components/trips/PickerMap', () => ({
+  default: ({ onChoose }: { onChoose: (p: object) => void }) => (
+    <button
+      type="button"
+      onClick={() => onChoose({ id: 'pin', name: 'Yaek Kor Por Aor', label: 'Yaek Kor Por Aor', detail: 'Bang Khen, Bangkok', lat: 13.83, lon: 100.56 })}
+    >
+      Fake map
+    </button>
+  ),
+}))
 
 const { default: Planning } = await import('./Planning')
 const { CreateTripDialog } = await import('../components/trips/CreateTripDialog')
@@ -57,6 +77,8 @@ function renderPlanning() {
 
 beforeEach(() => {
   createTrip.mockReset()
+  searchPlaces.mockReset().mockResolvedValue([])
+  window.localStorage.clear()
   fetchTripDetails.mockReset()
   updateTrip.mockReset()
 })
@@ -79,11 +101,11 @@ describe('Create trip', () => {
     renderDialog()
     const dialog = screen.getByRole('dialog', { name: 'Start a new trip' })
     expect(within(dialog).getByText('Enter your destination and dates')).toBeInTheDocument()
-    for (const label of ['Trip name', 'Destination', 'Start at', 'First day', 'Last day']) {
+    for (const label of ['Trip name', 'Destination', 'First day', 'Last day']) {
       expect(within(dialog).getByLabelText(label)).toBeInTheDocument()
     }
     expect(within(dialog).getByPlaceholderText('city/area')).toBeInTheDocument()
-    expect(within(dialog).getByPlaceholderText('starting point')).toBeInTheDocument()
+    expect(within(dialog).getByRole('button', { name: 'Start at starting point' })).toBeInTheDocument()
     expect(within(dialog).getAllByPlaceholderText('DD/MM/YY')).toHaveLength(2)
     expect(within(dialog).getByRole('button', { name: 'Create a trip!' })).toBeInTheDocument()
   })
@@ -113,7 +135,10 @@ describe('Create trip', () => {
     renderDialog()
     await userEvent.type(screen.getByLabelText('Trip name'), 'Bang kachao trip')
     await userEvent.type(screen.getByLabelText('Destination'), 'Samut Prakarn, Thailand')
-    await userEvent.type(screen.getByLabelText('Start at'), 'Home')
+    await userEvent.click(screen.getByRole('button', { name: /^Start at/ }))
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Search a place' }), 'Home')
+    await userEvent.click(await screen.findByRole('button', { name: /Use “Home”/ }))
+    expect(screen.getByRole('button', { name: 'Start at Home' })).toBeInTheDocument()
     await userEvent.type(screen.getByLabelText('First day'), '231225')
     expect(screen.getByLabelText('First day')).toHaveValue('23/12/25')
     await userEvent.type(screen.getByLabelText('Last day'), '241225')
@@ -124,8 +149,110 @@ describe('Create trip', () => {
       startPlace: 'Home',
       startDate: '2025-12-23',
       endDate: '2025-12-24',
+      destinationPoint: null,
+      startPoint: null,
     })
     expect(await screen.findByText('Planning page')).toBeInTheDocument()
+    // Remembered for next time.
+    expect(JSON.parse(window.localStorage.getItem('gourney:recent-starts:u1') ?? '[]')[0].label).toBe('Home')
+  })
+
+  it('suggests destinations in a drop-down and keeps their map position', async () => {
+    searchPlaces.mockResolvedValue([
+      { id: 'r1', name: 'Samut Prakan', label: 'Samut Prakan, Thailand', detail: 'Samut Prakan Province, Thailand', lat: 13.6, lon: 100.6 },
+    ])
+    createTrip.mockResolvedValue('new-id')
+    renderDialog()
+    await userEvent.type(screen.getByLabelText('Trip name'), 'Trip')
+    await userEvent.type(screen.getByLabelText('Destination'), 'Samut')
+    const option = await screen.findByRole('option', { name: /Samut Prakan/ })
+    expect(within(option).getByText('Samut').tagName).toBe('B')
+    expect(within(option).getByText('Samut Prakan Province, Thailand')).toBeInTheDocument()
+    await userEvent.click(option)
+    expect(screen.getByLabelText('Destination')).toHaveValue('Samut Prakan, Thailand')
+    await userEvent.type(screen.getByLabelText('First day'), '231225')
+    await userEvent.type(screen.getByLabelText('Last day'), '231225')
+    await userEvent.click(screen.getByRole('button', { name: 'Create a trip!' }))
+    expect(createTrip).toHaveBeenCalledWith(
+      expect.objectContaining({ destination: 'Samut Prakan, Thailand', destinationPoint: { lat: 13.6, lon: 100.6 } }),
+    )
+  })
+
+  it('keeps the typed destination when nothing is found', async () => {
+    renderDialog()
+    await userEvent.type(screen.getByLabelText('Destination'), 'Nowhereville')
+    expect(await screen.findByText('No places found. We\'ll use "Nowhereville" as typed.')).toBeInTheDocument()
+  })
+
+  it('picks the dates from a pop-up calendar', async () => {
+    renderDialog()
+    await userEvent.type(screen.getByLabelText('First day'), '011225')
+    const first = screen.getByRole('dialog', { name: 'First day calendar' })
+    expect(within(first).getByText('December 2025')).toBeInTheDocument()
+    await userEvent.click(within(first).getByRole('button', { name: 'Tuesday, 23 December 2025' }))
+    expect(screen.getByLabelText('First day')).toHaveValue('23/12/25')
+    // The Last day calendar opens next; days before the first, or more than
+    // 30 days after it, can't be picked.
+    const last = screen.getByRole('dialog', { name: 'Last day calendar' })
+    expect(screen.getByLabelText('Last day')).toHaveFocus()
+    expect(within(last).getByRole('button', { name: 'Monday, 22 December 2025' })).toBeDisabled()
+    await userEvent.click(within(last).getByRole('button', { name: 'Next month' }))
+    expect(within(last).getByRole('button', { name: 'Wednesday, 21 January 2026' })).toBeEnabled()
+    expect(within(last).getByRole('button', { name: 'Thursday, 22 January 2026' })).toBeDisabled()
+    await userEvent.click(within(last).getByRole('button', { name: 'Previous month' }))
+    await userEvent.click(within(last).getByRole('button', { name: 'Wednesday, 24 December 2025' }))
+    expect(screen.getByLabelText('Last day')).toHaveValue('24/12/25')
+    expect(screen.queryByRole('dialog', { name: 'Last day calendar' })).not.toBeInTheDocument()
+  })
+
+  it('picks the starting point from search, recents or the map', async () => {
+    window.localStorage.setItem(
+      'gourney:recent-starts:u1',
+      JSON.stringify([{ label: 'Siam Paragon', detail: 'Pathum Wan, Bangkok', lat: 13.74, lon: 100.53 }]),
+    )
+    searchPlaces.mockResolvedValue([
+      { id: 's1', name: 'Siam Square', label: 'Siam Square', detail: 'Pathum Wan, Bangkok', lat: 13.745, lon: 100.534 },
+    ])
+    renderDialog()
+    const field = () => screen.getByRole('button', { name: /^Start at/ })
+
+    // Recent
+    await userEvent.click(field())
+    const picker = screen.getByRole('dialog', { name: 'Choose a starting point' })
+    expect(within(picker).getByRole('button', { name: /Current location/ })).toBeInTheDocument()
+    await userEvent.click(within(picker).getByRole('button', { name: /Siam Paragon/ }))
+    expect(field()).toHaveAccessibleName('Start at Siam Paragon')
+
+    // Search
+    await userEvent.click(field())
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Search a place' }), 'Siam')
+    await userEvent.click(await screen.findByRole('button', { name: /Siam Square/ }))
+    expect(field()).toHaveAccessibleName('Start at Siam Square')
+
+    // Map
+    await userEvent.click(field())
+    await userEvent.click(screen.getByRole('button', { name: 'Choose on map' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Fake map' }))
+    expect(field()).toHaveAccessibleName('Start at Yaek Kor Por Aor')
+  })
+
+  it('Escape closes the picker but not Create trip', async () => {
+    renderDialog()
+    await userEvent.click(screen.getByRole('button', { name: /^Start at/ }))
+    expect(screen.getByRole('dialog', { name: 'Choose a starting point' })).toBeInTheDocument()
+    await userEvent.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog', { name: 'Choose a starting point' })).not.toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: 'Start a new trip' })).toBeInTheDocument()
+  })
+
+  it('says when location is off', async () => {
+    renderDialog()
+    await userEvent.click(screen.getByRole('button', { name: /^Start at/ }))
+    // jsdom has no geolocation, like Safari on a plain http:// address.
+    await userEvent.click(screen.getByRole('button', { name: /Current location/ }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Location is off for this site. Allow it in Safari settings, or search instead.',
+    )
   })
 
   it('resets the button and shows the error when saving fails', async () => {

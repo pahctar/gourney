@@ -89,3 +89,50 @@ export function dayLabel(startIso: string, dayNumber: number): string {
   d.setUTCDate(d.getUTCDate() + dayNumber - 1)
   return `Day ${dayNumber} - ${d.getUTCDate()} ${WEEKDAYS[d.getUTCDay()]}`
 }
+
+// ---------------------------------------------------------------------------
+// Pop-up calendar helpers.
+
+/** "2026-12-23" → "23/12/26" (the text the date boxes show). */
+export function isoToTripText(iso: string): string {
+  const [y, m, d] = iso.split('-')
+  return `${d}/${m}/${y.slice(2)}`
+}
+
+/** Today's date where the user is, as ISO. */
+export function todayIso(now = new Date()): string {
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+}
+
+export function addDaysIso(iso: string, days: number): string {
+  const d = fromIso(iso)
+  d.setUTCDate(d.getUTCDate() + days)
+  return toIso(d)
+}
+
+/** "December 2025". `month` is 0–11. */
+export function monthTitle(year: number, month: number): string {
+  return `${MONTHS[month]} ${year}`
+}
+
+/** "Saturday, 20 December 2025" for screen readers. */
+export function longDateLabel(iso: string): string {
+  const d = fromIso(iso)
+  const day = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][d.getUTCDay()]
+  return `${day}, ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`
+}
+
+/**
+ * The weeks of a month for a Sunday-first calendar: ISO dates, with null for
+ * the blank cells before the 1st and after the last day.
+ */
+export function monthWeeks(year: number, month: number): (string | null)[][] {
+  const first = new Date(Date.UTC(year, month, 1))
+  const daysInMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate()
+  const cells: (string | null)[] = Array(first.getUTCDay()).fill(null)
+  for (let day = 1; day <= daysInMonth; day++) cells.push(toIso(new Date(Date.UTC(year, month, day))))
+  while (cells.length % 7 !== 0) cells.push(null)
+  const weeks: (string | null)[][] = []
+  for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7))
+  return weeks
+}

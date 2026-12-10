@@ -13,4 +13,12 @@ export const TRIP_MSG = {
   notFound: "We couldn't find this trip.",
   notFoundHint: 'It may have been deleted, or you may not be on it.',
   loadFailed: "Couldn't load this trip.",
+  locationOff: 'Location is off for this site. Allow it in Safari settings, or search instead.',
+  locationFailed: "Couldn't find your location. Try again, or search instead.",
+  mapFailed: "Couldn't load the map. Check your connection.",
 } as const
+
+/** Shown when place search finds nothing: the typed text is kept. */
+export function noPlacesMessage(query: string): string {
+  return `No places found. We'll use "${query.trim()}" as typed.`
+}
