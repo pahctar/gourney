@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type ChangeEvent, type KeyboardEvent, type ReactNode, type Ref } from 'react'
 import { FieldMessage, ThemedIcon } from '../auth/Fields'
 import { borderClass, inputClass, labelClass } from '../auth/styles'
-import { searchPlaces, type PlaceKind, type PlaceSuggestion } from '../../lib/places'
+import { searchCredit, searchPlaces, type PlaceKind, type PlaceSuggestion } from '../../lib/places'
 import { noPlacesMessage, searchDownMessage } from '../../lib/tripMessages'
 import { CARET_ICON, PIN_ICON, popoverClass } from './tripFieldStyles'
 import {
@@ -38,7 +38,7 @@ export function RowIcon({ children }: { children: ReactNode }) {
 
 /** Credit required by OpenStreetMap's licence wherever its data is shown. */
 export function OsmCredit({ className = '' }: { className?: string }) {
-  return <p className={`text-[10px] text-nordic/40 dark:text-whiteout/40 ${className}`}>Search © OpenStreetMap contributors</p>
+  return <p className={`text-[10px] text-nordic/40 dark:text-whiteout/40 ${className}`}>{searchCredit()}</p>
 }
 
 /**

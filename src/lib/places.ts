@@ -3,12 +3,25 @@
 // Everything that talks to a map service lives in this one file, so the
 // provider can be swapped (e.g. MapTiler or Stadia Maps before launch) without
 // touching the pages. Today:
-//   - search and reverse lookup: Photon (photon.komoot.io), OpenStreetMap data
+//   - search and reverse lookup: Geoapify (OpenStreetMap data) when
+//     VITE_GEOAPIFY_KEY is set; otherwise the free public Photon server
+//     (photon.komoot.io), which is often too slow to use
 //   - map tiles: tile.openstreetmap.org (light use only; see docs/decisions.md)
 // Only the text typed in a field, or a map position, is sent. Search is a
 // convenience: if it fails or is slow, the user's own text is used as-is.
 
 const PHOTON = 'https://photon.komoot.io'
+const GEOAPIFY = 'https://api.geoapify.com/v1/geocode'
+
+/** Read at call time so tests can switch providers. */
+function geoapifyKey(): string | undefined {
+  return import.meta.env.VITE_GEOAPIFY_KEY?.trim() || undefined
+}
+
+/** Credit shown under search results (required by both licences). */
+export function searchCredit(): string {
+  return geoapifyKey() ? 'Powered by Geoapify · © OpenStreetMap contributors' : 'Search © OpenStreetMap contributors'
+}
 const SEARCH_TIMEOUT_MS = 8000
 
 export type LatLon = { lat: number; lon: number }
@@ -105,6 +118,97 @@ async function photon(path: string, params: URLSearchParams, signal?: AbortSigna
   }
 }
 
+type GeoapifyResult = {
+  place_id?: string
+  name?: string
+  housenumber?: string
+  street?: string
+  suburb?: string
+  district?: string
+  city?: string
+  county?: string
+  state?: string
+  country?: string
+  address_line1?: string
+  result_type?: string
+  lat?: number
+  lon?: number
+}
+
+/** Result types that count as a "city/area" for Destination. */
+const AREA_TYPES = new Set(['city', 'county', 'state', 'country', 'suburb', 'district', 'locality', 'postcode'])
+
+function fromGeoapify(r: GeoapifyResult, kind: PlaceKind, index: number): PlaceSuggestion | null {
+  if (typeof r.lat !== 'number' || typeof r.lon !== 'number') return null
+  const street = r.street ? [r.housenumber, r.street].filter(Boolean).join(' ') : undefined
+  const name = r.name ?? r.address_line1 ?? street
+  if (!name) return null
+  const label = kind === 'area' ? unique([name, r.country]).join(', ') : name
+  const detail = unique(
+    kind === 'area'
+      ? [r.county, r.state, r.country]
+      : [r.name ? street : undefined, r.suburb ?? r.district, r.city, r.state, r.country],
+  )
+    .filter((x) => x !== name)
+    .join(', ')
+  return { id: r.place_id ?? `g${index}`, label, name, detail, lat: r.lat, lon: r.lon }
+}
+
+/** Results, or null if Geoapify couldn't be reached. */
+async function geoapify(path: string, params: URLSearchParams, signal?: AbortSignal): Promise<GeoapifyResult[] | null> {
+  const controller = new AbortController()
+  const onAbort = () => controller.abort()
+  signal?.addEventListener('abort', onAbort)
+  const timer = setTimeout(() => controller.abort(), SEARCH_TIMEOUT_MS)
+  try {
+    params.set('format', 'json')
+    params.set('lang', 'en')
+    params.set('apiKey', geoapifyKey() ?? '')
+    const res = await fetch(`${GEOAPIFY}${path}?${params}`, { signal: controller.signal })
+    if (!res.ok) return null
+    const json = (await res.json()) as { results?: GeoapifyResult[] }
+    return json.results ?? []
+  } catch {
+    return null
+  } finally {
+    clearTimeout(timer)
+    signal?.removeEventListener('abort', onAbort)
+  }
+}
+
+async function searchGeoapify(
+  q: string,
+  kind: PlaceKind,
+  options: { signal?: AbortSignal; near?: LatLon | null; limit?: number },
+): Promise<PlaceSuggestion[]> {
+  const params = new URLSearchParams({ text: q, limit: String(options.limit ?? 8) })
+  if (options.near) params.set('bias', `proximity:${options.near.lon.toFixed(5)},${options.near.lat.toFixed(5)}`)
+  const results = await geoapify('/autocomplete', params, options.signal)
+  if (results === null) {
+    if (options.signal?.aborted) return []
+    throw new PlaceSearchError()
+  }
+  // Destination: cities and areas first, other places after.
+  const ordered =
+    kind === 'area'
+      ? [...results.filter((r) => AREA_TYPES.has(r.result_type ?? '')), ...results.filter((r) => !AREA_TYPES.has(r.result_type ?? ''))]
+      : results
+  return dedupe(ordered.map((r, i) => fromGeoapify(r, kind, i)))
+}
+
+function dedupe(list: (PlaceSuggestion | null)[]): PlaceSuggestion[] {
+  const seen = new Set<string>()
+  const out: PlaceSuggestion[] = []
+  for (const s of list) {
+    if (!s) continue
+    const key = `${s.label}|${s.detail}`
+    if (seen.has(key)) continue
+    seen.add(key)
+    out.push(s)
+  }
+  return out
+}
+
 /**
  * Up to `limit` places matching `query`; nearer ones first when `near` is
  * given. Throws PlaceSearchError if the service can't be reached (callers
@@ -117,6 +221,7 @@ export async function searchPlaces(
 ): Promise<PlaceSuggestion[]> {
   const q = query.trim()
   if (q.length < 2) return []
+  if (geoapifyKey()) return searchGeoapify(q, kind, options)
   const params = new URLSearchParams({ q, limit: String(options.limit ?? 8), lang: 'en' })
   if (options.near) {
     params.set('lat', options.near.lat.toFixed(5))
@@ -154,6 +259,11 @@ export async function searchPlaces(
 
 /** The nearest named place to a map position, or null if none / offline. */
 export async function reverseGeocode(at: LatLon, signal?: AbortSignal): Promise<PlaceSuggestion | null> {
+  if (geoapifyKey()) {
+    const results = await geoapify('/reverse', new URLSearchParams({ lat: at.lat.toFixed(6), lon: at.lon.toFixed(6), limit: '1' }), signal)
+    const g = results?.[0] ? fromGeoapify(results[0], 'any', 0) : null
+    return g ? { ...g, lat: at.lat, lon: at.lon } : null
+  }
   const params = new URLSearchParams({ lat: at.lat.toFixed(6), lon: at.lon.toFixed(6), lang: 'en', limit: '1' })
   const [first] = (await photon('/reverse', params, signal)) ?? []
   const s = first ? toSuggestion(first, 'any', 0) : null
