@@ -36,6 +36,20 @@ vi.mock('../components/trips/PickerMap', () => ({
   ),
 }))
 
+const listStops = vi.fn()
+const addStop = vi.fn()
+const updateStop = vi.fn()
+const deleteStop = vi.fn()
+const updateDay = vi.fn()
+vi.mock('../lib/stops', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../lib/stops')>()),
+  listStops: (...a: unknown[]) => listStops(...a),
+  addStop: (...a: unknown[]) => addStop(...a),
+  updateStop: (...a: unknown[]) => updateStop(...a),
+  deleteStop: (...a: unknown[]) => deleteStop(...a),
+  updateDay: (...a: unknown[]) => updateDay(...a),
+}))
+
 const { default: Planning } = await import('./Planning')
 const { CreateTripDialog } = await import('../components/trips/CreateTripDialog')
 
@@ -78,6 +92,11 @@ function renderPlanning() {
 beforeEach(() => {
   createTrip.mockReset()
   searchPlaces.mockReset().mockResolvedValue([])
+  listStops.mockReset().mockResolvedValue([])
+  addStop.mockReset()
+  updateStop.mockReset().mockResolvedValue(undefined)
+  deleteStop.mockReset().mockResolvedValue(undefined)
+  updateDay.mockReset().mockResolvedValue(undefined)
   window.localStorage.clear()
   fetchTripDetails.mockReset()
   updateTrip.mockReset()
@@ -357,5 +376,145 @@ describe('Planning header', () => {
     expect(await screen.findByText("Couldn't load this trip.")).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
     expect(await screen.findByRole('heading', { level: 1, name: /Bang kachao trip/ })).toBeInTheDocument()
+  })
+})
+
+describe('Planning sheet', () => {
+  function s(id: string, position: number, destination: string, travel: number | null, stay: number | null, extra: object = {}) {
+    return {
+      id,
+      trip_id: trip.id,
+      day_number: 1,
+      position,
+      destination,
+      travel_mode: 'car',
+      travel_minutes: travel,
+      stay_minutes: stay,
+      start_time_override: null,
+      note: '',
+      ...extra,
+    }
+  }
+  const sample = () => [
+    s('a', 1, 'mrt ladprao', 55, 15),
+    s('b', 2, 'mrt QSNCC', 35, 5, { travel_mode: 'mrt_bts', note: 'parking fee 15 bahts/hour' }),
+    s('c', 3, 'home', 40, null),
+  ]
+
+  function withStart() {
+    const d = details('owner')
+    d.days[0].start_time = '08:30:00'
+    return d
+  }
+
+  it('shows the stops with times worked out, and the day totals', async () => {
+    fetchTripDetails.mockResolvedValue(withStart())
+    listStops.mockResolvedValue(sample())
+    renderPlanning()
+    expect(await screen.findByDisplayValue('mrt ladprao')).toBeInTheDocument()
+    for (const h of ['Start at', 'Destination', 'Travel by', 'Time', 'Travel (min)', 'Stay (min)', 'Note']) {
+      expect(screen.getByRole('columnheader', { name: h })).toBeInTheDocument()
+    }
+    const rows = screen.getAllByRole('row')
+    expect(within(rows[1]).getByRole('button', { name: 'Start at: Home. Change' })).toBeInTheDocument()
+    expect(within(rows[1]).getByText('08:30–09:25')).toBeInTheDocument()
+    expect(within(rows[2]).getByText('mrt ladprao')).toBeInTheDocument()
+    expect(within(rows[2]).getByText('09:40–10:15')).toBeInTheDocument()
+    expect(within(rows[2]).getByText('MRT/BTS')).toBeInTheDocument()
+    expect(within(rows[3]).getByText('10:20–11:00')).toBeInTheDocument()
+    expect(screen.getByText('Day 1 · ends 11:00')).toBeInTheDocument()
+    expect(screen.getByText('travel 2h 10m · stay 20m')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /starts at 08:30/ })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Find places from a link' })).toHaveAttribute('href', '/find-places')
+  })
+
+  it('saves edits and recalculates the times', async () => {
+    fetchTripDetails.mockResolvedValue(withStart())
+    listStops.mockResolvedValue(sample())
+    renderPlanning()
+    const travel = (await screen.findAllByRole('textbox', { name: 'Travel minutes' }))[0]
+    await userEvent.clear(travel)
+    await userEvent.type(travel, '45{Enter}')
+    expect(updateStop).toHaveBeenCalledWith('a', { travel_minutes: 45 })
+    expect(screen.getByText('08:30–09:15')).toBeInTheDocument()
+    expect(screen.getByText('09:30–10:05')).toBeInTheDocument()
+    expect(await screen.findByText('Saved')).toBeInTheDocument()
+
+    await userEvent.click(screen.getAllByRole('button', { name: /^Travel by/ })[0])
+    await userEvent.click(within(screen.getByRole('listbox', { name: 'Travel by' })).getByRole('option', { name: 'boat' }))
+    expect(updateStop).toHaveBeenCalledWith('a', { travel_mode: 'boat' })
+  })
+
+  it('lets a row start later, and changes the day start time', async () => {
+    fetchTripDetails.mockResolvedValue(withStart())
+    listStops.mockResolvedValue(sample())
+    renderPlanning()
+    await userEvent.click(await screen.findByRole('button', { name: /^Time 09:40–10:15/ }))
+    const leave = screen.getByLabelText('Leave at')
+    await userEvent.clear(leave)
+    await userEvent.type(leave, '10:00')
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+    expect(updateStop).toHaveBeenCalledWith('b', { start_time_override: '10:00' })
+    expect(screen.getByText('10:00–10:35')).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: /starts at 08:30/ }))
+    const start = screen.getByLabelText('Day 1 starts at')
+    await userEvent.clear(start)
+    await userEvent.type(start, '07:00')
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+    expect(updateDay).toHaveBeenCalledWith(trip.id, 1, { start_time: '07:00' })
+    expect(screen.getByText('07:00–07:55')).toBeInTheDocument()
+  })
+
+  it('adds, moves and deletes stops', async () => {
+    fetchTripDetails.mockResolvedValue(withStart())
+    listStops.mockResolvedValue(sample())
+    addStop.mockResolvedValue(s('d', 4, '', null, null, { travel_mode: null }))
+    renderPlanning()
+    await userEvent.click(await screen.findByRole('button', { name: /Add a stop/ }))
+    expect(addStop).toHaveBeenCalledWith(trip.id, 1, 4)
+    expect(screen.getAllByRole('textbox', { name: 'Destination' })[3]).toHaveFocus()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Stop 3 options' }))
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Move up' }))
+    expect(updateStop).toHaveBeenCalledWith('c', { position: 1.5 })
+
+    await userEvent.click(screen.getByRole('button', { name: 'Stop 1 options' }))
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Move to Day 2 - 24 Wed' }))
+    expect(updateStop).toHaveBeenCalledWith('a', { day_number: 2, position: 1 })
+
+    await userEvent.click(screen.getByRole('button', { name: 'Stop 1 options' }))
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Delete' }))
+    expect(deleteStop).toHaveBeenCalledWith('c')
+  })
+
+  it('shows "Couldn\'t save" with Try again when saving fails', async () => {
+    fetchTripDetails.mockResolvedValue(withStart())
+    listStops.mockResolvedValue(sample())
+    updateStop.mockRejectedValueOnce(new TypeError('offline')).mockResolvedValue(undefined)
+    renderPlanning()
+    const note = (await screen.findAllByRole('textbox', { name: 'Note' }))[0]
+    await userEvent.type(note, 'bring cash{Enter}')
+    expect(await screen.findByText(/Couldn't save/)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(await screen.findByText('Saved')).toBeInTheDocument()
+    expect(updateStop).toHaveBeenCalledTimes(2)
+  })
+
+  it('is read-only for viewers', async () => {
+    fetchTripDetails.mockResolvedValue({ ...withStart(), role: 'viewer' })
+    listStops.mockResolvedValue(sample())
+    renderPlanning()
+    expect(await screen.findAllByText('mrt QSNCC', { selector: 'td span' })).toHaveLength(2)
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Add a stop/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /options/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Find places from a link' })).not.toBeInTheDocument()
+  })
+
+  it('invites the first stop on an empty day', async () => {
+    fetchTripDetails.mockResolvedValue(withStart())
+    renderPlanning()
+    expect(await screen.findByRole('button', { name: /Add your first stop/ })).toBeInTheDocument()
   })
 })

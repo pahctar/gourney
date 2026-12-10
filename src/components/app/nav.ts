@@ -41,4 +41,5 @@ export const COMING_SOON: { path: string; name: string }[] = [
   { path: '/notifications', name: 'Notifications' },
   { path: '/friends/add', name: 'Adding friends' },
   { path: '/invite', name: 'Inviting friends' },
+  { path: '/find-places', name: 'Finding places from a link' },
 ]

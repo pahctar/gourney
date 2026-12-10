@@ -17,6 +17,7 @@ import inviteLight from '../assets/gourney/plan-invite-icon-light.svg'
 import inviteDark from '../assets/gourney/plan-invite-icon-dark.svg'
 import travelerLight from '../assets/gourney/raster/plan-traveler-avatar-light@3x.png'
 import travelerDark from '../assets/gourney/raster/plan-traveler-avatar-dark@3x.png'
+import { PlanSheet } from '../components/trips/PlanSheet'
 
 const describe = 'text-nordic/50 dark:text-whiteout/50'
 
@@ -135,7 +136,7 @@ function Header({ details, onEdit }: { details: TripDetails; onEdit: () => void 
 /** "Day 1 - 23 Wed" tabs; the chosen day is kept in the address (?day=2). */
 function DayTabs({ details, day, onDay }: { details: TripDetails; day: number; onDay: (n: number) => void }) {
   return (
-    <div role="tablist" aria-label="Days" className="-mx-1 mt-[30px] flex gap-2 overflow-x-auto px-1 pb-1">
+    <div role="tablist" aria-label="Days" className="-mx-1 flex gap-2 overflow-x-auto px-1 py-1">
       {details.days.map((d) => {
         const active = d.day_number === day
         return (
@@ -231,10 +232,20 @@ export default function Planning() {
   return (
     <div>
       <Header details={details} onEdit={() => setEditing(true)} />
-      <DayTabs
-        details={details}
+      <PlanSheet
+        tripId={details.trip.id}
+        startDate={details.trip.start_date}
+        days={details.days}
         day={day}
-        onDay={(n) => setSearch(n === 1 ? {} : { day: String(n) }, { replace: true })}
+        canEdit={details.role !== 'viewer'}
+        onDaysChange={(days) => setDetails((d) => (d ? { ...d, days } : d))}
+        tabs={
+          <DayTabs
+            details={details}
+            day={day}
+            onDay={(n) => setSearch(n === 1 ? {} : { day: String(n) }, { replace: true })}
+          />
+        }
       />
       {editing && (
         <EditTripDialog
