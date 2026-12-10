@@ -32,12 +32,12 @@ function TravelerAvatar({ traveler }: { traveler: Traveler }) {
       <img
         src={traveler.avatar_url}
         alt=""
-        className="relative size-8 rounded-full object-cover shadow-[0_2px_5px_rgba(0,51,68,0.2)]"
+        className="relative size-7 rounded-full object-cover shadow-[0_2px_5px_rgba(0,51,68,0.2)]"
       />
     )
   }
   return (
-    <span className="relative block size-8">
+    <span className="relative block size-7">
       <Themed light={travelerLight} dark={travelerDark} className="absolute -left-[5.5px] -top-[5.5px] size-[43px] max-w-none" />
     </span>
   )
@@ -65,7 +65,7 @@ function Travelers({ travelers }: { travelers: Traveler[] }) {
           </span>
         )}
       </span>
-      <span className={`text-[clamp(16px,0.6vw+11px,19px)] ${describe}`}>
+      <span className={`text-[14px] ${describe}`}>
         {travelers.length} {travelers.length === 1 ? 'Traveler' : 'Travelers'}
       </span>
     </div>
@@ -76,28 +76,28 @@ function Header({ details, onEdit }: { details: TripDetails; onEdit: () => void 
   const navigate = useNavigate()
   const { trip, travelers, role } = details
   const canEdit = role === 'owner' || role === 'editor'
-  const meta = `flex items-center gap-[10px] font-display text-[clamp(15px,0.6vw+10px,19px)] font-bold ${describe}`
+  const meta = `flex items-center gap-[10px] font-display text-[clamp(14px,0.2vw+12px,15px)] font-bold ${describe}`
 
   return (
-    <header className="flex flex-wrap items-start gap-x-9 gap-y-5">
-      <TripCover url={trip.cover_url} className="h-[120px] w-[185px] shrink-0" />
+    <header className="flex flex-wrap items-center gap-x-6 gap-y-4">
+      <TripCover url={trip.cover_url} className="h-[96px] w-[148px] shrink-0" />
 
       <div className="min-w-[min(100%,280px)] flex-1">
-        <h1 className="min-w-0 font-display text-[clamp(28px,1.4vw+18px,38px)] font-bold leading-[1.115] text-nordic dark:text-whiteout">
+        <h1 className="min-w-0 font-display text-[clamp(22px,0.6vw+17px,28px)] font-bold leading-[1.2] text-nordic dark:text-whiteout">
           <span className="break-words">{trip.name}</span>
           {canEdit && (
             <button
               type="button"
               onClick={onEdit}
               aria-label="Edit trip name and cover"
-              className="relative top-[3px] inline-flex size-8 items-center justify-center rounded-full align-middle hover:bg-frog/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-frog"
+              className="relative -top-px ml-1 inline-flex size-7 items-center justify-center rounded-full align-middle hover:bg-frog/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-frog"
             >
-              <Themed light={editLight} dark={editDark} className="h-[15.7px] w-[15.7px]" />
+              <Themed light={editLight} dark={editDark} className="size-[13px]" />
             </button>
           )}
         </h1>
 
-        <div className="mt-2 flex flex-wrap items-center gap-x-[10px] gap-y-1">
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-[14px] gap-y-1">
           <span className={meta}>
             <Themed light={pinLight} dark={pinDark} className="h-[15px] w-[13px] shrink-0" />
             <span className="sr-only">Destination: </span>
@@ -110,11 +110,11 @@ function Header({ details, onEdit }: { details: TripDetails; onEdit: () => void 
           </span>
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center gap-x-[17px] gap-y-2">
+        <div className="mt-2.5 flex flex-wrap items-center gap-x-[14px] gap-y-2">
           <Travelers travelers={travelers} />
           {role === 'owner' && (
-            <Link to="/invite" className={`${greenButton} h-[29px] w-[90px] gap-[5px] rounded-[10.5px] text-[14px]`}>
-              <Themed light={inviteLight} dark={inviteDark} className="h-[13px] w-[15px]" />
+            <Link to="/invite" className={`${greenButton} h-[26px] w-[80px] gap-[5px] rounded-[9px] text-[13px]`}>
+              <Themed light={inviteLight} dark={inviteDark} className="h-[12px] w-[14px]" />
               Invite
             </Link>
           )}
@@ -125,7 +125,7 @@ function Header({ details, onEdit }: { details: TripDetails; onEdit: () => void 
       <button
         type="button"
         onClick={() => navigate('/home')}
-        className={`${greenButton} h-[46.5px] w-[166px] shrink-0 rounded-[15.3px] text-[18.26px]`}
+        className={`${greenButton} h-10 w-[140px] shrink-0 rounded-field text-[15px]`}
       >
         Finish planning
       </button>

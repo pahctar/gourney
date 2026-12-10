@@ -13,6 +13,8 @@ function stop(destination: string, travel: number | null, stayMin: number | null
     stay_minutes: stayMin,
     start_time_override: override,
     note: '',
+    dest_lat: null,
+    dest_lon: null,
   }
 }
 
@@ -56,5 +58,15 @@ describe('times', () => {
     expect(positionBetween(3, null)).toBe(4)
     expect(positionBetween(null, 1)).toBe(0)
     expect(positionBetween(1, 2)).toBe(1.5)
+  })
+})
+
+describe('typeClock', () => {
+  it('shapes typed times', async () => {
+    const { typeClock } = await import('./stops')
+    expect(typeClock('0830')).toBe('08:30')
+    expect(typeClock('8.30')).toBe('8:30')
+    expect(typeClock('08')).toBe('08')
+    expect(typeClock('12:3a')).toBe('12:3')
   })
 })

@@ -39,9 +39,11 @@ export default function PickerMap({
   zoom,
   onBack,
   onChoose,
+  confirmLabel = 'Choose this starting point',
 }: {
   initial: LatLon
   zoom: number
+  confirmLabel?: string
   onBack: () => void
   onChoose: (place: PlaceSuggestion) => void
 }) {
@@ -183,7 +185,7 @@ export default function PickerMap({
           )}
         </div>
         <button type="button" disabled={!pinned} onClick={() => pinned && onChoose(pinned)} className={`${dialogButton} !mt-4`}>
-          Choose this starting point
+          {confirmLabel}
         </button>
       </div>
     </div>

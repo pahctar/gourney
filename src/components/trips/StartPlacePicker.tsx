@@ -160,8 +160,11 @@ export function StartPlacePicker({
   recents,
   onClose,
   onChoose,
+  purpose = 'start',
 }: {
   near: LatLon | null
+  /** 'start' (a day's starting point) or 'destination' (a stop in the sheet). */
+  purpose?: 'start' | 'destination'
   recents: RecentPlace[]
   onClose: () => void
   onChoose: (place: StartPlace) => void
@@ -285,7 +288,7 @@ export function StartPlacePicker({
         className="relative flex h-full w-full flex-col overflow-hidden bg-whiteout sm:h-[min(640px,calc(100dvh-48px))] sm:max-w-[520px] sm:rounded-card sm:border-[3px] sm:border-frog/15 sm:shadow-[0_0_40px_0_rgba(0,51,68,0.2)] dark:bg-feather sm:dark:border-ulthuan/10"
       >
         <h2 id={titleId} className="sr-only">
-          {map ? 'Choose on map' : 'Choose a starting point'}
+          {map ? 'Choose on map' : purpose === 'start' ? 'Choose a starting point' : 'Choose a destination'}
         </h2>
         {map ? (
           <Suspense
@@ -298,6 +301,7 @@ export function StartPlacePicker({
             <PickerMap
               initial={map.at}
               zoom={map.zoom}
+              confirmLabel={purpose === 'start' ? 'Choose this starting point' : 'Choose this destination'}
               onBack={() => setMap(null)}
               onChoose={(p) => onChoose({ label: p.name, detail: p.detail, lat: p.lat, lon: p.lon })}
             />
@@ -320,7 +324,7 @@ export function StartPlacePicker({
                 <input
                   ref={searchRef}
                   type="search"
-                  name="place-search-start"
+                  name={`place-search-${purpose}`}
                   aria-label="Search a place"
                   placeholder="Search a place"
                   autoComplete="off"

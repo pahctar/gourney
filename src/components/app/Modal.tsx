@@ -95,7 +95,7 @@ export function Modal({
         >
           <Themed light={closeLight} dark={closeDark} className="size-4" />
         </button>
-        <h2 id={titleId} className="-ml-[5px] pr-3 font-display text-[clamp(32px,8vw,40px)] font-bold leading-[1.115] text-nordic dark:text-whiteout">
+        <h2 id={titleId} className="-ml-[5px] pr-3 font-display text-[28px] font-bold leading-[1.15] text-nordic dark:text-whiteout">
           {title}
         </h2>
         {subtitle && (

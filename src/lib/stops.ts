@@ -37,14 +37,17 @@ export type Stop = {
   /** "HH:MM:SS" when the row has its own start time. */
   start_time_override: string | null
   note: string
+  /** Map position of the destination; null when typed by hand. */
+  dest_lat: number | null
+  dest_lon: number | null
 }
 
 export type StopPatch = Partial<
-  Pick<Stop, 'day_number' | 'position' | 'destination' | 'travel_mode' | 'travel_minutes' | 'stay_minutes' | 'start_time_override' | 'note'>
+  Pick<Stop, 'day_number' | 'position' | 'destination' | 'dest_lat' | 'dest_lon' | 'travel_mode' | 'travel_minutes' | 'stay_minutes' | 'start_time_override' | 'note'>
 >
 
 const STOP_COLUMNS =
-  'id, trip_id, day_number, position, destination, travel_mode, travel_minutes, stay_minutes, start_time_override, note'
+  'id, trip_id, day_number, position, destination, travel_mode, travel_minutes, stay_minutes, start_time_override, note, dest_lat, dest_lon'
 
 export async function listStops(tripId: string): Promise<Stop[]> {
   const { data, error } = await withTimeout(
@@ -97,6 +100,13 @@ export function parseClock(text: string | null | undefined): number | null {
   const min = Number(m[2])
   if (h > 23 || min > 59) return null
   return h * 60 + min
+}
+
+/** Keeps typed text clock-shaped: "0830" → "08:30", "8.30" → "8:30". */
+export function typeClock(text: string): string {
+  const t = text.replace(/\./g, ':').replace(/[^\d:]/g, '')
+  if (t.includes(':')) return t.slice(0, 5)
+  return t.length > 2 ? `${t.slice(0, 2)}:${t.slice(2, 4)}` : t
 }
 
 /** Minutes after midnight → "09:05" (wraps past midnight). */

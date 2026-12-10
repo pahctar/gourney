@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Popover } from './Popover'
-import { Highlight } from './TripFields'
 import { StartPlacePicker, type StartPlace } from './StartPlacePicker'
 import { useAuth } from '../../lib/auth'
-import { loadRecentPlaces } from '../../lib/recentPlaces'
-import { searchPlaces, type PlaceSuggestion } from '../../lib/places'
+import { loadRecentPlaces, saveRecentPlace } from '../../lib/recentPlaces'
+import type { LatLon } from '../../lib/places'
 import { tripErrorMessage, type TripDay } from '../../lib/trips'
 import { dayLabel } from '../../lib/tripDates'
 import {
@@ -17,6 +16,7 @@ import {
   parseClock,
   positionBetween,
   scheduleDay,
+  typeClock,
   TRAVEL_LABELS,
   TRAVEL_MODES,
   updateDay,
@@ -173,98 +173,20 @@ function CellText({
 }
 
 /** Destination: in-place text with place suggestions while typing. */
-function DestinationCell({ value, onCommit, autoFocus }: { value: string; onCommit: (v: string) => void; autoFocus: boolean }) {
-  const ref = useRef<HTMLInputElement>(null)
-  const [query, setQuery] = useState('')
-  const [results, setResults] = useState<PlaceSuggestion[]>([])
-  const [active, setActive] = useState(-1)
-  const listId = useId()
-
-  useEffect(() => {
-    if (query.trim().length < 2) {
-      setResults([])
-      return
-    }
-    const controller = new AbortController()
-    const t = setTimeout(async () => {
-      try {
-        const found = await searchPlaces(query, 'any', { signal: controller.signal, limit: 6 })
-        if (!controller.signal.aborted) {
-          setResults(found)
-          setActive(-1)
-        }
-      } catch {
-        if (!controller.signal.aborted) setResults([])
-      }
-    }, 300)
-    return () => {
-      clearTimeout(t)
-      controller.abort()
-    }
-  }, [query])
-
-  function pick(s: PlaceSuggestion) {
-    setQuery('')
-    setResults([])
-    onCommit(s.name)
-    ref.current?.blur()
-  }
-
+/** Destination cell: shows the place; clicking opens the same picker as Start at. */
+function DestinationButton({ value, onOpen }: { value: string; onOpen: () => void }) {
   return (
-    <>
-      <CellText
-        inputRef={ref}
-        value={value}
-        label="Destination"
-        placeholder="Where to?"
-        maxLength={120}
-        autoFocus={autoFocus}
-        onDraft={setQuery}
-        onCommit={(v) => {
-          setResults([])
-          setQuery('')
-          onCommit(v.trim())
-        }}
-        onKeyDown={(e) => {
-          if (results.length === 0) return false
-          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-            e.preventDefault()
-            setActive((a) => (e.key === 'ArrowDown' ? (a + 1) % results.length : a <= 0 ? results.length - 1 : a - 1))
-            return true
-          }
-          if (e.key === 'Enter' && active >= 0) {
-            e.preventDefault()
-            pick(results[active])
-            return true
-          }
-          return false
-        }}
-      />
-      {results.length > 0 && (
-        <Popover anchor={ref} onClose={() => setResults([])} label="Destination suggestions" role="listbox" className="w-[300px] overflow-hidden py-1">
-          <ul id={listId}>
-            {results.map((s, i) => (
-              <li
-                key={s.id}
-                role="option"
-                aria-selected={i === active}
-                onMouseDown={(e) => {
-                  e.preventDefault()
-                  pick(s)
-                }}
-                onMouseEnter={() => setActive(i)}
-                className={`cursor-pointer px-3 py-2 ${i === active ? 'bg-frog/15' : ''}`}
-              >
-                <span className="block truncate text-[14px]">
-                  <Highlight text={s.name} query={query} />
-                </span>
-                {s.detail && <span className={`block truncate text-[12px] ${muted}`}>{s.detail}</span>}
-              </li>
-            ))}
-          </ul>
-        </Popover>
-      )}
-    </>
+    <button
+      type="button"
+      aria-label={`Destination: ${value || 'not set'}. Change`}
+      onClick={onOpen}
+      className={`flex w-full items-center gap-2 rounded-[8px] px-2 py-1.5 text-left text-[15px] hover:bg-nordic/[0.04] focus:outline-none focus-visible:ring-2 focus-visible:ring-frog dark:hover:bg-ulthuan/[0.05] ${value ? 'text-nordic dark:text-whiteout' : 'text-nordic/30 dark:text-ulthuan/30'}`}
+    >
+      <svg viewBox="0 0 12 14" aria-hidden="true" className="h-[14px] w-3 shrink-0 opacity-40">
+        <path fill="currentColor" d="M6 0a5.5 5.5 0 0 0-5.5 5.5C.5 9.6 6 14 6 14s5.5-4.4 5.5-8.5A5.5 5.5 0 0 0 6 0Zm0 7.6a2.1 2.1 0 1 1 0-4.2 2.1 2.1 0 0 1 0 4.2Z" />
+      </svg>
+      <span className="truncate">{value || 'Where to?'}</span>
+    </button>
   )
 }
 
@@ -369,14 +291,23 @@ function TimeEditor({
         <label htmlFor={id} className={`mb-1 block text-[12px] ${muted}`}>
           {label}
         </label>
+        {/* A text box, not type="time": Safari draws its time field top-aligned
+            inside a fixed-height box and ignores padding. */}
         <input
           id={id}
-          type="time"
+          type="text"
+          inputMode="numeric"
+          autoComplete="off"
           autoFocus
+          placeholder="HH:MM"
+          maxLength={5}
           value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          className="block h-10 w-full rounded-field border-2 border-frog/15 bg-whiteout px-3 text-[15px] font-medium text-nordic focus:border-frog focus:outline-none dark:border-ulthuan/10 dark:bg-feather dark:text-whiteout [color-scheme:light] dark:[color-scheme:dark]"
+          onChange={(e) => setDraft(typeClock(e.target.value))}
+          onFocus={(e) => e.currentTarget.select()}
+          aria-invalid={draft.length > 0 && !valid}
+          className="block h-10 w-full appearance-none rounded-field border-2 border-frog/15 bg-whiteout px-3 text-[15px] font-medium leading-normal tabular-nums text-nordic placeholder:text-nordic/30 focus:border-frog focus:outline-none dark:border-ulthuan/10 dark:bg-feather dark:text-whiteout dark:placeholder:text-ulthuan/30"
         />
+        {draft.length > 0 && !valid && <p className="mt-1 text-[12px] text-error dark:text-error-dark">Enter a time like 08:30.</p>}
         <div className="mt-3 flex items-center gap-2">
           <button type="submit" disabled={!valid} className={`${smallGreen} flex-1 disabled:opacity-60`}>
             Save
@@ -536,11 +467,10 @@ export function PlanSheet({
   const [stops, setStops] = useState<Stop[] | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [save, setSave] = useState<SaveState>({ state: 'idle' })
-  const [focusId, setFocusId] = useState<string | null>(null)
   const [dragId, setDragId] = useState<string | null>(null)
   const [overId, setOverId] = useState<string | null>(null)
   const [startOpen, setStartOpen] = useState(false)
-  const [placeOpen, setPlaceOpen] = useState(false)
+  const [picker, setPicker] = useState<{ kind: 'start' } | { kind: 'dest'; stopId: string } | null>(null)
   const startRef = useRef<HTMLButtonElement>(null)
   const queue = useRef<Promise<void>>(Promise.resolve())
   const pending = useRef(0)
@@ -583,6 +513,16 @@ export function PlanSheet({
     [stops, day],
   )
   const schedule = useMemo(() => scheduleDay(dayInfo, dayStops), [dayInfo, dayStops])
+  // Search near the place the stop starts from (the previous stop), if it has a position.
+  const pickerNear: LatLon | null = useMemo(() => {
+    if (picker?.kind !== 'dest') return null
+    const i = dayStops.findIndex((x) => x.id === picker.stopId)
+    for (let j = i - 1; j >= 0; j--) {
+      const p = dayStops[j]
+      if (p.dest_lat !== null && p.dest_lon !== null) return { lat: p.dest_lat, lon: p.dest_lon }
+    }
+    return null
+  }, [picker, dayStops])
 
   function patchStop(id: string, patch: StopPatch) {
     setStops((list) => (list ?? []).map((s) => (s.id === id ? { ...s, ...patch } : s)))
@@ -600,7 +540,7 @@ export function PlanSheet({
     try {
       const created = await addStop(tripId, day, positionBetween(last?.position ?? null, null))
       setStops((list) => [...(list ?? []), created])
-      setFocusId(created.id)
+      setPicker({ kind: 'dest', stopId: created.id })
       setSave({ state: 'saved' })
     } catch (err) {
       setSave({ state: 'error', message: tripErrorMessage(err), retry: () => void onAdd() })
@@ -625,7 +565,8 @@ export function PlanSheet({
     persist(() => deleteStop(id))
   }
 
-  const recents = useMemo(() => loadRecentPlaces(user?.id), [user?.id])
+  const [recents, setRecents] = useState(() => loadRecentPlaces(user?.id))
+  useEffect(() => setRecents(loadRecentPlaces(user?.id)), [user?.id])
   const th = 'whitespace-nowrap px-2 py-0 text-left text-[15px] font-semibold text-nordic dark:text-whiteout'
   const td = 'px-2 py-0 align-middle'
 
@@ -767,7 +708,7 @@ export function PlanSheet({
                             <button
                               type="button"
                               aria-label={`Start at: ${row.startAt || 'not set'}. Change`}
-                              onClick={() => setPlaceOpen(true)}
+                              onClick={() => setPicker({ kind: 'start' })}
                               className={`block w-full truncate rounded-[8px] px-2 py-1.5 text-left text-[15px] hover:bg-nordic/[0.04] focus:outline-none focus-visible:ring-2 focus-visible:ring-frog dark:hover:bg-ulthuan/[0.05] ${row.startAt ? 'text-nordic dark:text-whiteout' : 'text-nordic/30 dark:text-ulthuan/30'}`}
                             >
                               {row.startAt || 'starting point'}
@@ -781,7 +722,7 @@ export function PlanSheet({
                       </td>
                       <td className={`${td} sticky left-0 z-[1] bg-[#FAFAFA] group-hover:bg-[#F6F6EF] dark:bg-[#11252B] dark:group-hover:bg-[#182D2E] md:static md:bg-transparent md:group-hover:bg-transparent md:dark:bg-transparent md:dark:group-hover:bg-transparent`}>
                         {canEdit ? (
-                          <DestinationCell value={s.destination} autoFocus={focusId === s.id} onCommit={(v) => v !== s.destination && patchStop(s.id, { destination: v })} />
+                          <DestinationButton value={s.destination} onOpen={() => setPicker({ kind: 'dest', stopId: s.id })} />
                         ) : (
                           <span className="block truncate px-2 text-[15px] text-nordic dark:text-whiteout">{s.destination}</span>
                         )}
@@ -884,14 +825,24 @@ export function PlanSheet({
         )}
       </div>
 
-      {placeOpen && (
+      {picker && (
         <StartPlacePicker
-          near={null}
+          purpose={picker.kind === 'start' ? 'start' : 'destination'}
+          near={pickerNear}
           recents={recents}
-          onClose={() => setPlaceOpen(false)}
+          onClose={() => setPicker(null)}
           onChoose={(p: StartPlace) => {
-            setPlaceOpen(false)
-            patchDay(p.lat !== null && p.lon !== null ? { start_place: p.label, start_lat: p.lat, start_lon: p.lon } : { start_place: p.label })
+            const target = picker
+            setPicker(null)
+            if (p.lat !== null && p.lon !== null) {
+              saveRecentPlace(user?.id, p)
+              setRecents(loadRecentPlaces(user?.id))
+            }
+            if (target.kind === 'start') {
+              patchDay(p.lat !== null && p.lon !== null ? { start_place: p.label, start_lat: p.lat, start_lon: p.lon } : { start_place: p.label })
+            } else {
+              patchStop(target.stopId, { destination: p.label.slice(0, 120), dest_lat: p.lat, dest_lon: p.lon })
+            }
           }}
         />
       )}

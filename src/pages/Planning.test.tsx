@@ -392,6 +392,8 @@ describe('Planning sheet', () => {
       stay_minutes: stay,
       start_time_override: null,
       note: '',
+    dest_lat: null,
+    dest_lon: null,
       ...extra,
     }
   }
@@ -411,7 +413,7 @@ describe('Planning sheet', () => {
     fetchTripDetails.mockResolvedValue(withStart())
     listStops.mockResolvedValue(sample())
     renderPlanning()
-    expect(await screen.findByDisplayValue('mrt ladprao')).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Destination: mrt ladprao. Change' })).toBeInTheDocument()
     for (const h of ['Start at', 'Destination', 'Travel by', 'Time', 'Travel (min)', 'Stay (min)', 'Note']) {
       expect(screen.getByRole('columnheader', { name: h })).toBeInTheDocument()
     }
@@ -473,7 +475,12 @@ describe('Planning sheet', () => {
     renderPlanning()
     await userEvent.click(await screen.findByRole('button', { name: /Add a stop/ }))
     expect(addStop).toHaveBeenCalledWith(trip.id, 1, 4)
-    expect(screen.getAllByRole('textbox', { name: 'Destination' })[3]).toHaveFocus()
+    // A new stop opens the destination picker straight away.
+    const picker = await screen.findByRole('dialog', { name: 'Choose a destination' })
+    await userEvent.type(within(picker).getByRole('searchbox', { name: 'Search a place' }), 'Wat Bang Nam Phueng')
+    await userEvent.click(await within(picker).findByRole('button', { name: /Use “Wat Bang Nam Phueng”/ }))
+    expect(updateStop).toHaveBeenCalledWith('d', { destination: 'Wat Bang Nam Phueng', dest_lat: null, dest_lon: null })
+    expect(screen.queryByRole('dialog', { name: 'Choose a destination' })).not.toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: 'Stop 3 options' }))
     await userEvent.click(screen.getByRole('menuitem', { name: 'Move up' }))
