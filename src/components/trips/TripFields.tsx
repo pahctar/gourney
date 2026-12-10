@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, type ChangeEvent, type KeyboardEven
 import { FieldMessage, ThemedIcon } from '../auth/Fields'
 import { borderClass, inputClass, labelClass } from '../auth/styles'
 import { searchPlaces, type PlaceKind, type PlaceSuggestion } from '../../lib/places'
-import { noPlacesMessage } from '../../lib/tripMessages'
+import { noPlacesMessage, searchDownMessage } from '../../lib/tripMessages'
 import { CARET_ICON, PIN_ICON, popoverClass } from './tripFieldStyles'
 import {
   isoToTripText,
@@ -76,6 +76,7 @@ export function PlaceField({
   const [open, setOpen] = useState(false)
   const [results, setResults] = useState<PlaceSuggestion[]>([])
   const [searching, setSearching] = useState(false)
+  const [failed, setFailed] = useState(false)
   const [active, setActive] = useState(-1)
   const [query, setQuery] = useState('')
 
@@ -89,9 +90,16 @@ export function PlaceField({
     setSearching(true)
     const controller = new AbortController()
     const t = setTimeout(async () => {
-      const found = await searchPlaces(query, kind, { signal: controller.signal, limit: 8 })
+      let found: PlaceSuggestion[] = []
+      let down = false
+      try {
+        found = await searchPlaces(query, kind, { signal: controller.signal, limit: 8 })
+      } catch {
+        down = true
+      }
       if (!controller.signal.aborted) {
         setResults(found)
+        setFailed(down)
         setActive(-1)
         setSearching(false)
       }
@@ -149,7 +157,11 @@ export function PlaceField({
           aria-activedescendant={showList && active >= 0 ? `${listId}-${active}` : undefined}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? msgId : undefined}
+          // Safari shows its contact AutoFill button on address-like fields;
+          // it leaves fields whose name contains "search" alone.
+          name={`place-search-${kind}`}
           autoComplete="off"
+          autoCorrect="off"
           spellCheck={false}
           maxLength={120}
           placeholder={placeholder}
@@ -218,7 +230,7 @@ export function PlaceField({
           )}
           {!searching && results.length === 0 && (
             <p role="status" className="px-4 py-3 text-[13px] text-nordic/60 dark:text-whiteout/60">
-              {noPlacesMessage(query)}
+              {failed ? searchDownMessage(query) : noPlacesMessage(query)}
             </p>
           )}
           <OsmCredit className="border-t border-nordic/[0.08] px-4 py-1.5 text-right dark:border-ulthuan/10" />

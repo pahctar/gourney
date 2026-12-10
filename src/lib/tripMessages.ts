@@ -22,3 +22,8 @@ export const TRIP_MSG = {
 export function noPlacesMessage(query: string): string {
   return `No places found. We'll use "${query.trim()}" as typed.`
 }
+
+/** Shown when place search can't be reached: the typed text is kept. */
+export function searchDownMessage(query: string): string {
+  return `Couldn't reach place search. We'll use "${query.trim()}" as typed.`
+}

@@ -184,6 +184,13 @@ describe('Create trip', () => {
     expect(await screen.findByText('No places found. We\'ll use "Nowhereville" as typed.')).toBeInTheDocument()
   })
 
+  it('says when place search is unreachable', async () => {
+    searchPlaces.mockRejectedValue(new Error('down'))
+    renderDialog()
+    await userEvent.type(screen.getByLabelText('Destination'), 'Bangkok')
+    expect(await screen.findByText('Couldn\'t reach place search. We\'ll use "Bangkok" as typed.')).toBeInTheDocument()
+  })
+
   it('picks the dates from a pop-up calendar', async () => {
     renderDialog()
     await userEvent.type(screen.getByLabelText('First day'), '011225')

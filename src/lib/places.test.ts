@@ -25,10 +25,25 @@ describe('searchPlaces', () => {
     expect(url.searchParams.get('lat')).toBe('13.75630')
   })
 
-  it('returns nothing for short text or when offline', async () => {
+  it('returns nothing for short text, and says so when offline', async () => {
     expect(await searchPlaces('S', 'any')).toEqual([])
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('offline')))
-    expect(await searchPlaces('Siam', 'any')).toEqual([])
+    await expect(searchPlaces('Siam', 'any')).rejects.toThrow('Place search is unavailable')
+  })
+
+  it('searches all places when no city or area matches', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ features: [] }) })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ features: [{ geometry: { coordinates: [100.57, 13.68] }, properties: { name: 'Bang Kachao', state: 'Samut Prakan Province', country: 'Thailand' } }] }),
+      })
+    vi.stubGlobal('fetch', fetchMock)
+    const found = await searchPlaces('Bang Kachao', 'area')
+    expect(found.map((p) => p.label)).toEqual(['Bang Kachao, Thailand'])
+    expect(new URL(fetchMock.mock.calls[0][0]).searchParams.getAll('layer')).not.toHaveLength(0)
+    expect(new URL(fetchMock.mock.calls[1][0]).searchParams.getAll('layer')).toHaveLength(0)
   })
 })
 

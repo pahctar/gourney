@@ -78,25 +78,38 @@ function toSuggestion(f: PhotonFeature, kind: PlaceKind, index: number): PlaceSu
   return { id: `${p.osm_type ?? ''}${p.osm_id ?? index}`, label, name, detail, lat: coords[1], lon: coords[0] }
 }
 
-async function photon(path: string, params: URLSearchParams, signal?: AbortSignal): Promise<PhotonFeature[]> {
+/** Search couldn't reach the service (offline, blocked, timed out). */
+export class PlaceSearchError extends Error {
+  constructor() {
+    super('Place search is unavailable')
+    this.name = 'PlaceSearchError'
+  }
+}
+
+/** Features, or null if the service couldn't be reached. */
+async function photon(path: string, params: URLSearchParams, signal?: AbortSignal): Promise<PhotonFeature[] | null> {
   const controller = new AbortController()
   const onAbort = () => controller.abort()
   signal?.addEventListener('abort', onAbort)
   const timer = setTimeout(() => controller.abort(), SEARCH_TIMEOUT_MS)
   try {
     const res = await fetch(`${PHOTON}${path}?${params}`, { signal: controller.signal })
-    if (!res.ok) return []
+    if (!res.ok) return null
     const json = (await res.json()) as { features?: PhotonFeature[] }
     return json.features ?? []
   } catch {
-    return []
+    return null
   } finally {
     clearTimeout(timer)
     signal?.removeEventListener('abort', onAbort)
   }
 }
 
-/** Up to `limit` places matching `query`; nearer ones first when `near` is given. */
+/**
+ * Up to `limit` places matching `query`; nearer ones first when `near` is
+ * given. Throws PlaceSearchError if the service can't be reached (callers
+ * aborting their own request get an empty list).
+ */
 export async function searchPlaces(
   query: string,
   kind: PlaceKind,
@@ -105,12 +118,27 @@ export async function searchPlaces(
   const q = query.trim()
   if (q.length < 2) return []
   const params = new URLSearchParams({ q, limit: String(options.limit ?? 8), lang: 'en' })
-  if (kind === 'area') AREA_LAYERS.forEach((l) => params.append('layer', l))
   if (options.near) {
     params.set('lat', options.near.lat.toFixed(5))
     params.set('lon', options.near.lon.toFixed(5))
   }
-  const features = await photon('/api/', params, options.signal)
+  let features: PhotonFeature[] | null = null
+  if (kind === 'area') {
+    const areaParams = new URLSearchParams(params)
+    AREA_LAYERS.forEach((l) => areaParams.append('layer', l))
+    features = await photon('/api/', areaParams, options.signal)
+  }
+  // Nothing matched as a city/area (or the area filter isn't supported):
+  // search everything, so "Bang Kachao" or a spelling like "Samut Prakarn"
+  // can still find something.
+  if (!features?.length) {
+    if (options.signal?.aborted) return []
+    features = await photon('/api/', params, options.signal)
+  }
+  if (features === null) {
+    if (options.signal?.aborted) return []
+    throw new PlaceSearchError()
+  }
   const seen = new Set<string>()
   const out: PlaceSuggestion[] = []
   features.forEach((f, i) => {
@@ -127,7 +155,7 @@ export async function searchPlaces(
 /** The nearest named place to a map position, or null if none / offline. */
 export async function reverseGeocode(at: LatLon, signal?: AbortSignal): Promise<PlaceSuggestion | null> {
   const params = new URLSearchParams({ lat: at.lat.toFixed(6), lon: at.lon.toFixed(6), lang: 'en', limit: '1' })
-  const [first] = await photon('/reverse', params, signal)
+  const [first] = (await photon('/reverse', params, signal)) ?? []
   const s = first ? toSuggestion(first, 'any', 0) : null
   // Keep the pin where the user put it, not where the place's centre is.
   return s ? { ...s, lat: at.lat, lon: at.lon } : null

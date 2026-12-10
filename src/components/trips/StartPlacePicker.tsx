@@ -169,6 +169,7 @@ export function StartPlacePicker({
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<PlaceSuggestion[]>([])
   const [searching, setSearching] = useState(false)
+  const [failed, setFailed] = useState(false)
   const [me, setMe] = useState<LatLon | null>(null)
   const [locating, setLocating] = useState(false)
   const [locError, setLocError] = useState<string | null>(null)
@@ -233,9 +234,16 @@ export function StartPlacePicker({
     setSearching(true)
     const controller = new AbortController()
     const t = setTimeout(async () => {
-      const found = await searchPlaces(query, 'any', { signal: controller.signal, near: me ?? near, limit: 8 })
+      let found: PlaceSuggestion[] = []
+      let down = false
+      try {
+        found = await searchPlaces(query, 'any', { signal: controller.signal, near: me ?? near, limit: 8 })
+      } catch {
+        down = true
+      }
       if (!controller.signal.aborted) {
         setResults(found)
+        setFailed(down)
         setSearching(false)
       }
     }, 250)
@@ -312,6 +320,7 @@ export function StartPlacePicker({
                 <input
                   ref={searchRef}
                   type="search"
+                  name="place-search-start"
                   aria-label="Search a place"
                   placeholder="Search a place"
                   autoComplete="off"
@@ -404,7 +413,7 @@ export function StartPlacePicker({
                     </li>
                   </ul>
                   <p role="status" className="px-4 py-3 text-[12px] text-nordic/50 dark:text-whiteout/50">
-                    {searching ? 'Searching…' : results.length === 0 ? 'No places found.' : ''}
+                    {searching ? 'Searching…' : failed ? "Couldn't reach place search. Check your connection." : results.length === 0 ? 'No places found.' : ''}
                   </p>
                   <OsmCredit className="px-4" />
                 </>
