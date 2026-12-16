@@ -1,4 +1,4 @@
--- Gather: avatar storage
+-- Gourney: avatar storage
 -- Public bucket "avatars". Files live under <user id>/..., and each user can
 -- only add, replace or delete files in their own folder.
 -- Public read means an avatar is viewable by anyone who has its URL (friends
