@@ -1,13 +1,10 @@
-import { useMemo, useRef, useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Modal } from '../app/Modal'
 import { TextField } from '../auth/Fields'
 import { FormError } from '../auth/Buttons'
-import { PlaceField, TripDateField } from './TripFields'
-import { StartPlaceField, type StartPlace } from './StartPlacePicker'
-import { useAuth } from '../../lib/auth'
-import type { LatLon } from '../../lib/places'
-import { loadRecentPlaces, saveRecentPlace } from '../../lib/recentPlaces'
+import { TripDateField } from './TripFields'
+import { PIN_ICON } from './tripFieldStyles'
 import { createTrip, tripErrorMessage } from '../../lib/trips'
 import { addDaysIso, checkTripRange, MAX_TRIP_DAYS, parseTripDate } from '../../lib/tripDates'
 import { TRIP_MSG } from '../../lib/tripMessages'
@@ -28,13 +25,10 @@ export function CreateTripDialog({ onClose }: { onClose: () => void }) {
   const navigate = useNavigate()
   const [name, setName] = useState('')
   const [destination, setDestination] = useState('')
-  const [destinationPoint, setDestinationPoint] = useState<LatLon | null>(null)
-  const [start, setStart] = useState<StartPlace | null>(null)
+  const [start, setStart] = useState('')
   const [first, setFirst] = useState('')
   const [last, setLast] = useState('')
   const lastRef = useRef<HTMLInputElement>(null)
-  const { user } = useAuth()
-  const recents = useMemo(() => loadRecentPlaces(user?.id), [user?.id])
 
   const firstIso = (() => {
     const r = parseTripDate(first)
@@ -68,17 +62,7 @@ export function CreateTripDialog({ onClose }: { onClose: () => void }) {
 
     setBusy(true)
     try {
-      const startPoint = start && start.lat !== null && start.lon !== null ? { lat: start.lat, lon: start.lon } : null
-      const id = await createTrip({
-        name,
-        destination,
-        startPlace: start?.label ?? '',
-        startDate: f.value,
-        endDate: l.value,
-        destinationPoint,
-        startPoint,
-      })
-      if (start) saveRecentPlace(user?.id, { ...start })
+      const id = await createTrip({ name, destination, startPlace: start, startDate: f.value, endDate: l.value })
       navigate(`/trips/${id}`, { replace: true })
     } catch (err) {
       setFormError(tripErrorMessage(err))
@@ -102,26 +86,25 @@ export function CreateTripDialog({ onClose }: { onClose: () => void }) {
           disabled={busy}
         />
         <div className="mt-[13px] grid grid-cols-2 items-start gap-[10px]">
-          <PlaceField
+          <TextField
             label="Destination"
             placeholder="city/area"
-            kind="area"
+            icon={PIN_ICON}
+            maxLength={120}
+            autoComplete="off"
             value={destination}
-            onChange={(text, place) => {
-              setDestination(text)
-              setDestinationPoint(place ? { lat: place.lat, lon: place.lon } : null)
-            }}
+            onChange={(e) => setDestination(e.target.value)}
             error={errors.destination}
             disabled={busy}
-            listClassName="left-0 w-[calc(200%+10px)]"
           />
-          <StartPlaceField
+          <TextField
             label="Start at"
             placeholder="starting point"
+            icon={PIN_ICON}
+            maxLength={120}
+            autoComplete="off"
             value={start}
-            onChange={setStart}
-            near={destinationPoint}
-            recents={recents}
+            onChange={(e) => setStart(e.target.value)}
             disabled={busy}
           />
         </div>

@@ -29,7 +29,7 @@ npm test                     # unit tests
    - Or with the Supabase CLI: `supabase link --project-ref <your-ref>` then `supabase db push`.
    - Check: **Table Editor** shows a `profiles` table, **Authentication → Policies** lists two policies on it, and **Storage** shows a public `avatars` bucket.
    - After the trips migrations (`20261210…`): **Table Editor** also shows `trips`, `trip_members`, `trip_days` and `trip_stops`, and **Storage** shows a public `trip-covers` bucket.
-   - After `20261210000003_trip_coordinates.sql`: `trips` has `destination_lat` / `destination_lon` columns and `trip_days` has `start_lat` / `start_lon`.
+   - `20261210000003_trip_coordinates.sql` and `20261210000004_stop_coordinates.sql` add map-position columns. The app doesn't use them right now (place search and the map were removed, decision P34), but running them does no harm.
 
 ### Email limits while testing
 
@@ -39,16 +39,6 @@ Supabase's built-in email service is for testing only:
 - **It sends only a few emails per hour** (about 2 on the free plan). Too many sign-ups in a row show "Too many attempts. Wait a minute and try again."
 
 To sign up with any address, either turn **Confirm email** off for local testing (sign-up then logs straight in), or set up your own SMTP (e.g. Resend, Brevo or Gmail) under **Authentication → Emails → SMTP Settings**.
-
-## Place search (Geoapify, one-time)
-
-Destination and Start at search places through [Geoapify](https://www.geoapify.com) (OpenStreetMap data; free for 3,000 searches a day, commercial use allowed with its credit, which the app shows).
-
-1. Sign up at https://myprojects.geoapify.com and create a project (e.g. `gourney`).
-2. Copy its **API key** into `.env.local`: `VITE_GEOAPIFY_KEY=...` and restart `npm run dev`.
-3. Recommended: in the project's API key settings, allow only your sites (`http://localhost:5173`, and your real domain later). The key is visible in the browser, so this is what protects it.
-
-Without a key the app falls back to the free public Photon server, which is often too slow to answer.
 
 ## Tests
 

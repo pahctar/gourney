@@ -37,17 +37,14 @@ export type Stop = {
   /** "HH:MM:SS" when the row has its own start time. */
   start_time_override: string | null
   note: string
-  /** Map position of the destination; null when typed by hand. */
-  dest_lat: number | null
-  dest_lon: number | null
 }
 
 export type StopPatch = Partial<
-  Pick<Stop, 'day_number' | 'position' | 'destination' | 'dest_lat' | 'dest_lon' | 'travel_mode' | 'travel_minutes' | 'stay_minutes' | 'start_time_override' | 'note'>
+  Pick<Stop, 'day_number' | 'position' | 'destination' | 'travel_mode' | 'travel_minutes' | 'stay_minutes' | 'start_time_override' | 'note'>
 >
 
 const STOP_COLUMNS =
-  'id, trip_id, day_number, position, destination, travel_mode, travel_minutes, stay_minutes, start_time_override, note, dest_lat, dest_lon'
+  'id, trip_id, day_number, position, destination, travel_mode, travel_minutes, stay_minutes, start_time_override, note'
 
 export async function listStops(tripId: string): Promise<Stop[]> {
   const { data, error } = await withTimeout(

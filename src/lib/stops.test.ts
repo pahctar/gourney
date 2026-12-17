@@ -13,8 +13,6 @@ function stop(destination: string, travel: number | null, stayMin: number | null
     stay_minutes: stayMin,
     start_time_override: override,
     note: '',
-    dest_lat: null,
-    dest_lon: null,
   }
 }
 
